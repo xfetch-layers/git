@@ -1,6 +1,6 @@
 # git layer documentation
 
-`xfetch-layers/github` publishes the `git` layer for xfetch.
+`xfetch-layers/git` publishes the `git` layer for xfetch.
 
 | Document | Audience |
 | --- | --- |
@@ -16,6 +16,5 @@ xfetch git
 xfetch git branch --json
 ```
 
-The repository is named `github`; the layer command is `git`. The catalog route
-maps the layer name to this repository, so the repository name does not have to
-match the command.
+The repository, layer and top-level command are all named `git`; the catalog
+route points at `xfetch-layers/git`.

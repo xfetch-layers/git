@@ -115,7 +115,7 @@ dependencies = [
 
 [[package]]
 name = "xfetch-layer-git"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "serde_json",
  "xfetch-layer-api",

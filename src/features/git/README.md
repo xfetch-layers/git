@@ -13,18 +13,25 @@ xfetch git [status] [--json|--short]
 | `git` / `git status` | Repository, branch, commit, status and upstream |
 | `git branch` | Local branches with upstream, ahead/behind and markers |
 | `git tags` | Tags, latest tag and commits since it |
+| `git conflicts` | Files with unresolved merge conflicts |
 | `git since [ref]` | Commits, files and authors since a reference |
 | `git stash` | Stash entries |
 | `git changelog` | Draft a changelog from conventional commits |
+| `git diffstat [ref]` | Changed files and lines since a ref or the working tree |
+| `git contributors` | Top authors by commit count |
 | `git commit <msg>` | Validate a commit message |
 | `git hooks` | Git hooks and their state |
 | `git tracked-ignored` | Tracked files that match `.gitignore` |
+| `git ignore <path>` | Explain which `.gitignore` rule matches a path |
 | `git large` | Largest tracked files |
 | `git binary` | Tracked binary files |
+| `git worktrees` | Worktrees, branches and state |
+| `git submodules` | Submodules and their state |
 
-Every command accepts `--json`. `status` also accepts `--short`, `large` accepts
-`--limit`/`--threshold`, `binary` accepts `--limit`, `since`/`changelog` accept a
-reference and `commit` accepts `--free`.
+Every command accepts `--json`. `status` also accepts `--short`; `large`
+accepts `--limit`/`--threshold`; `binary`, `diffstat` and `contributors` accept
+`--limit`; `since`, `changelog`, `diffstat` and `contributors` accept a
+reference; and `commit` accepts `--free`.
 
 ## Examples
 
@@ -35,6 +42,12 @@ xfetch git branch --json
 xfetch git changelog --since v0.1.0
 xfetch git commit "feat(git): add tags command"
 xfetch git large --limit 10 --threshold 256
+xfetch git conflicts
+xfetch git diffstat v0.1.0 --limit 10
+xfetch git contributors --since v0.1.0
+xfetch git ignore target/debug
+xfetch git worktrees
+xfetch git submodules
 ```
 
 ## Behavior

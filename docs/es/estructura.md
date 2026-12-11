@@ -2,7 +2,7 @@
 
 ## Un repositorio, una capa
 
-`xfetch-layers/github` publica **una capa** llamada `git`. Se instala una vez:
+`xfetch-layers/git` publica **una capa** llamada `git`. Se instala una vez:
 
 ```bash
 xfetch layer install git
@@ -11,12 +11,12 @@ xfetch layer install git
 y expone el comando top-level:
 
 ```bash
-xfetch git [status|branch|tags|since|stash|changelog|commit|hooks|tracked-ignored|large|binary]
+xfetch git [status|branch|tags|conflicts|since|stash|changelog|diffstat|contributors|commit|hooks|tracked-ignored|ignore|large|binary|worktrees|submodules]
 ```
 
-El nombre del repositorio (`github`) es una etiqueta de catálogo/ruta. Lo que el
-core resuelve es el nombre de la capa y el binario instalado:
+El repositorio, la capa y el comando comparten el nombre `git`:
 
+- repositorio: `xfetch-layers/git`
 - nombre de capa: `git`
 - binario instalado: `xfetch-layer-git`
 - comando: `xfetch git ...`
@@ -43,9 +43,10 @@ responsabilidad:
    `GitFeature`, el string de uso, la metadata de comandos y `execute`. Los
    submódulos quedan privados para que los refactors sean locales.
 2. **Una responsabilidad por módulo.** `context/` posee el runner de git y el
-   modelo del repositorio, `state/` posee status/branch/tags, `history/` posee
-   since/stash/changelog, `workflow/` posee commit/hooks y `hygiene/` posee
-   tracked-ignored/large/binary.
+   modelo del repositorio; `state/` posee status/branch/tags/conflicts;
+   `history/` posee since/stash/changelog/diffstat/contributors; `workflow/`
+   posee commit/hooks; `hygiene/` posee tracked-ignored/ignore/large/binary; y
+   `workspace/` posee worktrees/submodules.
 3. **Patrón comando.** `GitFeature` implementa el trait interno `Feature`
    (`name`, `summary`, `run`, `describe`) y expone un `static FEATURE`. El
    runner de capa lee `LayerRequest`, maneja `command`/`describe`/hooks y
@@ -65,7 +66,7 @@ Convenciones:
 ## Layout del repositorio
 
 ```text
-github/
+git/
 ├── Cargo.toml
 ├── Cargo.lock
 ├── xfetch-layer.json
@@ -103,7 +104,8 @@ github/
             ├── state/mod.rs
             ├── history/mod.rs
             ├── workflow/mod.rs
-            └── hygiene/mod.rs
+            ├── hygiene/mod.rs
+            └── workspace/mod.rs
 ```
 
 ### `src/main.rs`
@@ -125,14 +127,20 @@ El punto de entrada solo llama a `features::run()`.
 | `xfetch git` / `status` | Repositorio, rama, commit, estado y upstream |
 | `branch` | Ramas locales con upstream, ahead/behind y marcadores |
 | `tags` | Tags, último tag y commits desde entonces |
+| `conflicts` | Archivos con conflictos de merge sin resolver |
 | `since [ref]` | Commits, archivos y autores desde una referencia |
 | `stash` | Entradas de stash |
 | `changelog` | Borrador de changelog desde commits convencionales |
+| `diffstat [ref]` | Archivos y líneas cambiadas desde un ref o el working tree |
+| `contributors` | Autores principales por cantidad de commits |
 | `commit <msg>` | Valida un mensaje de commit |
 | `hooks` | Hooks de git y su estado |
 | `tracked-ignored` | Archivos trackeados que matchean `.gitignore` |
+| `ignore <path>` | Explica qué regla de `.gitignore` matchea un path |
 | `large` | Archivos trackeados más grandes |
 | `binary` | Archivos binarios trackeados |
+| `worktrees` | Worktrees, ramas y estado |
+| `submodules` | Submódulos y su estado |
 
 Todos aceptan `--json`. Los errores de validación salen con código `2`.
 
@@ -147,16 +155,17 @@ Todos aceptan `--json`. Los errores de validación salen con código `2`.
 
 ## Utilidades git candidatas
 
-Agregados de solo lectura que encajan en esta capa y no se solapan con `dev` ni
-`security`:
+La primera tanda ya está implementada: `conflicts`, `diffstat`, `contributors`,
+`ignore`, `worktrees` y `submodules`. Quedan estos agregados de solo lectura que
+encajan en esta capa y no se solapan con `dev` ni `security`:
 
 | Candidato | Comando | Notas |
 | --- | --- | --- |
-| Resumen de diff | `xfetch git diffstat [ref]` | Resumen acotado de archivos y líneas desde un ref. |
-| Contribuidores | `xfetch git contributors` | Resumen acotado de autores/commits del historial local. |
 | Actividad | `xfetch git activity` | Conteo de commits por período del historial local. |
-| Worktrees | `xfetch git worktrees` | Lista worktrees y su estado. |
-| Submódulos | `xfetch git submodules` | Lista submódulos y su estado. |
+| Hotspots | `xfetch git hotspots` | Archivos modificados con más frecuencia. |
+| LFS | `xfetch git lfs` | Archivos y punteros LFS, sin red. |
+| Shallow | `xfetch git shallow` | Estado de clon shallow. |
+| Sparse checkout | `xfetch git sparse` | Estado de sparse-checkout. |
 
 La capa `security` posee inventario, hashing, firma, secretos, metadata de
 archivos y claves SSH. Esta capa no debe leer secretos ni reportar metadata de
@@ -168,7 +177,7 @@ seguridad.
 {
   "manifest_version": 1,
   "name": "git",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Git repository state, history and hygiene for xfetch",
   "kind": "layer",
   "runtime": "native",

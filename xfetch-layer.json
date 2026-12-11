@@ -1,7 +1,7 @@
 {
   "manifest_version": 1,
   "name": "git",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Git repository state, history and hygiene for xfetch",
   "kind": "layer",
   "runtime": "native",

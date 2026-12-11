@@ -5,7 +5,7 @@
     {
       "name": "git",
       "description": "Git repository state, history and hygiene for xfetch",
-      "version": "0.1.0",
+      "version": "0.2.0",
       "kind": "layer",
       "runtime": "native",
       "path": ".",

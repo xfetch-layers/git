@@ -2,7 +2,7 @@
 
 ## One repository, one layer
 
-`xfetch-layers/github` publishes **one layer** named `git`. It is installed
+`xfetch-layers/git` publishes **one layer** named `git`. It is installed
 once:
 
 ```bash
@@ -12,12 +12,12 @@ xfetch layer install git
 and exposes the top-level command:
 
 ```bash
-xfetch git [status|branch|tags|since|stash|changelog|commit|hooks|tracked-ignored|large|binary]
+xfetch git [status|branch|tags|conflicts|since|stash|changelog|diffstat|contributors|commit|hooks|tracked-ignored|ignore|large|binary|worktrees|submodules]
 ```
 
-The repository name (`github`) is a catalog/route label. The layer name and the
-installed binary are what the core resolves:
+The repository, layer and command share the name `git`:
 
+- repository: `xfetch-layers/git`
 - layer name: `git`
 - installed binary: `xfetch-layer-git`
 - command: `xfetch git ...`
@@ -43,9 +43,10 @@ vertical slice under `src/features/git/`, split by responsibility:
    the usage string, the command metadata and `execute`. Submodules stay
    private so refactors remain local.
 2. **One responsibility per module.** `context/` owns the git runner and the
-   repository model, `state/` owns status/branch/tags, `history/` owns
-   since/stash/changelog, `workflow/` owns commit/hooks and `hygiene/` owns
-   tracked-ignored/large/binary.
+   repository model; `state/` owns status/branch/tags/conflicts; `history/`
+   owns since/stash/changelog/diffstat/contributors; `workflow/` owns
+   commit/hooks; `hygiene/` owns tracked-ignored/ignore/large/binary; and
+   `workspace/` owns worktrees/submodules.
 3. **Command pattern.** `GitFeature` implements the internal `Feature` trait
    (`name`, `summary`, `run`, `describe`) and exposes a `static FEATURE`. The
    layer runner reads `LayerRequest`, handles `command`/`describe`/hooks and
@@ -65,7 +66,7 @@ Conventions:
 ## Repository layout
 
 ```text
-github/
+git/
 ├── Cargo.toml
 ├── Cargo.lock
 ├── xfetch-layer.json
@@ -103,7 +104,8 @@ github/
             ├── state/mod.rs
             ├── history/mod.rs
             ├── workflow/mod.rs
-            └── hygiene/mod.rs
+            ├── hygiene/mod.rs
+            └── workspace/mod.rs
 ```
 
 ### `src/main.rs`
@@ -125,14 +127,20 @@ The entry point only calls `features::run()`.
 | `xfetch git` / `status` | Repository, branch, commit, status and upstream |
 | `branch` | Local branches with upstream, ahead/behind and markers |
 | `tags` | Tags, latest tag and commits since it |
+| `conflicts` | Files with unresolved merge conflicts |
 | `since [ref]` | Commits, files and authors since a reference |
 | `stash` | Stash entries |
 | `changelog` | Draft a changelog from conventional commits |
+| `diffstat [ref]` | Changed files and lines since a ref or the working tree |
+| `contributors` | Top authors by commit count |
 | `commit <msg>` | Validate a commit message |
 | `hooks` | Git hooks and their state |
 | `tracked-ignored` | Tracked files that match `.gitignore` |
+| `ignore <path>` | Explain which `.gitignore` rule matches a path |
 | `large` | Largest tracked files |
 | `binary` | Tracked binary files |
+| `worktrees` | Worktrees, branches and state |
+| `submodules` | Submodules and their state |
 
 All commands accept `--json`. Validation errors exit with code `2`.
 
@@ -147,16 +155,17 @@ All commands accept `--json`. Validation errors exit with code `2`.
 
 ## Candidate git utilities
 
-Read-only additions that fit this layer and do not overlap `dev` or
-`security`:
+The first batch is implemented: `conflicts`, `diffstat`, `contributors`,
+`ignore`, `worktrees` and `submodules`. Remaining read-only additions that fit
+this layer and do not overlap `dev` or `security`:
 
 | Candidate | Command | Notes |
 | --- | --- | --- |
-| Diff summary | `xfetch git diffstat [ref]` | Bounded changed-file and line summary since a ref. |
-| Contributors | `xfetch git contributors` | Bounded author/commit summary from local history. |
 | Activity | `xfetch git activity` | Commit counts per period from local history. |
-| Worktrees | `xfetch git worktrees` | List worktrees and their state. |
-| Submodules | `xfetch git submodules` | List submodules and their state. |
+| Hotspots | `xfetch git hotspots` | Most frequently changed files. |
+| LFS | `xfetch git lfs` | LFS files and pointers, offline. |
+| Shallow | `xfetch git shallow` | Shallow clone state. |
+| Sparse checkout | `xfetch git sparse` | Sparse-checkout state. |
 
 The `security` layer owns inventory, hashing, signing, secrets, file metadata
 and SSH keys. This layer must not read secrets or report security metadata.
@@ -167,7 +176,7 @@ and SSH keys. This layer must not read secrets or report security metadata.
 {
   "manifest_version": 1,
   "name": "git",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Git repository state, history and hygiene for xfetch",
   "kind": "layer",
   "runtime": "native",

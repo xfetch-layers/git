@@ -1,11 +1,30 @@
 # Changelog
 
-## 11-12-2026
+## 0.2.0 - 11-12-2026
 
 ### Added
 
-- Initial extraction of the git feature from the `dev` layer (`0.2.0`) into the
-  standalone `git` layer published from `xfetch-layers/github`.
+- `conflicts`: unresolved merge paths.
+- `diffstat [ref]`: changed files, additions, deletions and binary counts,
+  with `--limit`.
+- `contributors`: top authors by commit count, with `--since` and `--limit`.
+- `ignore <path>...`: explains which `.gitignore` rule matches a path.
+- `worktrees`: worktrees, branch, commit and state.
+- `submodules`: submodule commit and initialization state, offline.
+- Unit tests for every new parser and output path.
+
+### Changed
+
+- Repository renamed from `xfetch-layers/github` to `xfetch-layers/git`.
+  The layer name and command remain `git`.
+- Version bumped to `0.2.0`.
+
+## 0.1.0 - 11-12-2026
+
+### Added
+
+- Initial extraction of the git feature from the `dev` layer into the
+  standalone `git` layer.
 - Top-level command surface: `xfetch git` and the `status`, `branch`, `tags`,
   `since`, `stash`, `changelog`, `commit`, `hooks`, `tracked-ignored`, `large`
   and `binary` subcommands.
