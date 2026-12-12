@@ -1,8 +1,8 @@
 # Publicación de git
 
 La capa `git` es una capa nativa distribuida desde
-`github.com/xfetch-layers/git`. Se instala desde fuente con `--repo` hasta que
-se publique su ruta de catálogo.
+`github.com/xfetch-layers/git` mediante la ruta `git` (`priority 20`) en
+`xfetch-layers/catalog`. Los usuarios la instalan por nombre.
 
 ## Fuentes de versión
 
@@ -35,11 +35,24 @@ La versión actual de la capa es **0.2.0**. El changelog registra 0.1.0 y 0.2.0.
    bash scripts/ci.sh
    ```
 
-5. Commitea los cambios de versión, changelog e índice.
-6. Crea y sube el tag (`vX.Y.Z`) y publica el release.
-7. Verifica la ruta de catálogo cuando se añada a
-   `xfetch-layers/catalog`; hasta entonces los usuarios instalan con
-   `--repo https://github.com/xfetch-layers/git.git`.
+5. Commitea los cambios de versión, changelog e índice en `dev`.
+6. Crea y sube el tag (`vX.Y.Z`) en `main` y publica el release.
+   `release.yml` es manual (`workflow_dispatch`) y solo corre en `main`;
+   valida el tag contra `Cargo.toml`, `xfetch-layer.json` e `index.json`, y
+   luego sube artefactos `tar.gz` con sumas `sha256` para Linux, macOS y
+   Windows.
+7. Verifica que la ruta resuelve desde `xfetch-layers/catalog`:
+
+   ```bash
+   xfetch layer install git
+   ```
+
+## Alcance de CI
+
+- `push` solo corre en `main`.
+- `pull_request` corre en `main` y `dev`.
+- `workflow_dispatch` permite ejecuciones manuales.
+- Dependabot apunta a `dev` semanalmente para Cargo y GitHub Actions.
 
 ## Reglas de versionado
 

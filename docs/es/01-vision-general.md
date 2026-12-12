@@ -10,11 +10,10 @@ xfetch git branch --json
 xfetch git changelog --since v0.1.0
 ```
 
-Hasta que se publique la ruta de catálogo de este repositorio, instálala
-explícitamente:
+Instálala por nombre desde el catálogo de enrutamiento:
 
 ```bash
-xfetch layer install git --repo https://github.com/xfetch-layers/git.git
+xfetch layer install git
 ```
 
 ## Grupos de comandos

@@ -1,7 +1,7 @@
 # Pruebas de git
 
-La capa `git` se valida localmente y en CI. Los tests viven junto al módulo que
-ejercitan bajo `#[cfg(test)] mod tests`.
+La capa `git` se valida localmente y en CI. Los tests viven junto al archivo de
+comando que ejercitan bajo `#[cfg(test)] mod tests`.
 
 ## Comprobaciones locales
 
@@ -49,9 +49,10 @@ python3 scripts/generate_catalog.py --check
 
 ## CI
 
-`.github/workflows/ci.yml` corre en Ubuntu con un checkout hermano de
-`xfetch-cli/api` en `dev`, parchea `xfetch-layer-api` a ese checkout, instala
-Rust stable con `rustfmt` y `clippy`, y ejecuta `scripts/ci.sh`.
+`.github/workflows/ci.yml` corre en pushes a `main` y pull requests a `main` o
+`dev`. Corre en Ubuntu con un checkout hermano de `xfetch-cli/api` en `dev`,
+parchea `xfetch-layer-api` a ese checkout, instala Rust stable con `rustfmt` y
+`clippy`, y ejecuta `scripts/ci.sh`.
 
 El check de catálogo falla si `index.json` está desactualizado respecto de
 `xfetch-layer.json` y el generador.

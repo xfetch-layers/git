@@ -23,11 +23,10 @@ xfetch git --short
 
 `xfetch layer install .` compila el árbol de trabajo e instala el binario
 nativo. Una instalación desde catálogo por nombre solo ve el contenido
-commiteado del repositorio. Como la ruta de catálogo de este repositorio aún no
-está publicada, instala desde el repositorio explícitamente:
+commiteado del repositorio:
 
 ```bash
-xfetch layer install git --repo https://github.com/xfetch-layers/git.git
+xfetch layer install git
 ```
 
 La dependencia publicada es `xfetch-layer-api = "0.3.3"` desde crates.io.
@@ -45,14 +44,18 @@ xfetch-layer-api = { path = "../../api/crates/layer-api" }
    `history`, `workflow`, `hygiene` o `workspace`).
 2. Implementa el comando ahí, reutilizando el runner y modelo de repositorio
    compartidos de `context`.
-3. Regístralo en `src/features/git/mod.rs`:
-   - el match de dispatch del subcomando;
-   - el texto de ayuda y los metadatos del comando;
-   - la cadena de uso.
-4. Añade tests junto al módulo (`#[cfg(test)] mod tests`).
-5. Actualiza el README de la feature, `02-uso.md` y
+3. Regístralo en la fachada del módulo git:
+   - el match de dispatch del subcomando en `src/features/git/dispatch.rs`;
+   - el texto de ayuda y los metadatos del comando en
+     `src/features/git/metadata.rs`;
+   - la cadena de uso en `src/features/git/mod.rs`.
+4. Añade el archivo del comando en su grupo (`state/`, `history/`,
+   `workflow/`, `hygiene/` o `workspace/`) y re-exportalo desde el `mod.rs`
+   del grupo.
+5. Añade tests junto al comando (`#[cfg(test)] mod tests`).
+6. Actualiza el README de la feature, `02-uso.md` y
    `03-contratos-de-comandos.md`.
-6. Ejecuta `bash scripts/ci.sh`.
+7. Ejecuta `bash scripts/ci.sh`.
 
 No edites `src/main.rs`, `src/features/layer.rs` ni `src/features/feature.rs`
 para un comando normal. No añadas un crate ni una entrada de catálogo por
@@ -61,9 +64,10 @@ comando.
 ## Convenciones de módulos
 
 - `context/` es dueño del runner acotado de `git` y del modelo de repositorio.
-- Los grupos de comandos son dueños de sus parsers, render y tests.
+- Los grupos de comandos mantienen un archivo por comando más una fachada
+  `mod.rs` delgada.
 - Mantén `main.rs`, `layer.rs`, `feature.rs` y `mod.rs` finos; `git/mod.rs`
-  despacha y es dueño de la ayuda/metadatos de describe.
+  cablea la feature, `dispatch.rs` enruta y `metadata.rs` posee ayuda/describe.
 - Las constantes y límites viven en el módulo que los posee.
 - Los comandos son de solo lectura y offline. Nunca imprimas diffs, modifiques
   el worktree, instales hooks ni accedas a la red.
