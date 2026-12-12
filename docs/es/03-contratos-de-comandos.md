@@ -1,0 +1,98 @@
+# Contratos de comandos de git
+
+`git` es una feature: un slice vertical bajo `src/features/git/` que implementa
+el trait interno `Feature` (`name`, `summary`, `run`, `describe`) con un
+`static FEATURE`. El runner de `layer.rs` maneja el protocolo y delega.
+
+La feature se divide por responsabilidad:
+
+| Módulo | Responsabilidad |
+| --- | --- |
+| `context/` | Runner de Git, modelo de repositorio, helpers de rama/estado |
+| `state/` | `status`, `branch`, `tags`, `conflicts` |
+| `history/` | `since`, `stash`, `changelog`, `diffstat`, `contributors` |
+| `workflow/` | `commit`, `hooks` |
+| `hygiene/` | `tracked-ignored`, `ignore`, `large`, `binary` |
+| `workspace/` | `worktrees`, `submodules` |
+
+La sintaxis y opciones detalladas están en [Uso](02-uso.md); el layout de
+módulos en [Estructura de la capa](estructura.md).
+
+## Contrato común
+
+Cada comando:
+
+- ejecuta `git` localmente desde el directorio de trabajo del `LayerRequest`;
+- acepta `-h`/`--help` y `--json`;
+- imprime resultados en stdout y diagnósticos en stderr;
+- devuelve código `2` para argumentos inválidos o errores de validación;
+- es de solo lectura y offline: sin commits, instalación de hooks, fetches,
+  checkouts, diffs ni escrituras al repositorio;
+- acota la salida de subprocesos y limita listas largas;
+- emite `none` para texto ausente y `null` en JSON.
+
+## Contratos de estado
+
+- `status` requiere un repositorio Git y falla fuera de uno. Informa contadores
+  de estado, upstream y ahead/behind; `--short` es un resumen de una línea.
+- `branch` lista ramas locales y calcula ahead/behind solo si existe upstream.
+  La ausencia de upstream es `none`/`null`.
+- `tags` informa tags, el último tag y commits desde él. Los tags no semver se
+  listan igualmente con `semver: false`.
+- `conflicts` informa rutas de merge sin resolver; un resultado vacío es éxito.
+
+## Contratos de historial
+
+- `since` usa el último tag y luego `HEAD~10`, salvo que se pase una referencia.
+  Una referencia inválida es error.
+- `stash` lista entradas sin aplicarlas, borrarlas ni imprimir diffs.
+- `changelog` usa el último tag y luego todo el historial. Agrupa los tipos
+  convencionales conocidos y deja el resto en `other`.
+- `diffstat` compara contra `HEAD` o el árbol de trabajo si no hay referencia;
+  las entradas binarias se marcan.
+- `contributors` lista los autores principales, limitado por `--limit` (por
+  defecto 20). No consulta mailmap ni red.
+
+## Contratos de workflow
+
+- `commit <mensaje>` solo valida el mensaje; nunca crea un commit. Por defecto
+  aplica Conventional Commits; `--free` solo comprueba la estructura. Los
+  mensajes inválidos salen con `2`.
+- `hooks` informa el directorio de hooks, `core.hooksPath` personalizado, hooks
+  instalados, samples y estado ejecutable. Nunca instala ni modifica hooks.
+
+## Contratos de higiene
+
+- `tracked-ignored` lista archivos trackeados que coinciden con `.gitignore`;
+  una lista vacía es éxito.
+- `ignore <ruta>...` explica la regla coincidente. Las rutas tras `--` son
+  literales.
+- `large` lista archivos trackeados por encima del umbral (512 KiB por defecto,
+  límite 20).
+- `binary` detecta archivos binarios trackeados por extensión y sniffing de
+  contenido (límite 50).
+- Ninguno de estos comandos lee secretos ni sube contenido de archivos.
+
+## Contratos de workspace
+
+- `worktrees` lista worktrees, rama/commit, estado bare/detached y
+  lock/prunable. Nunca crea, bloquea ni elimina worktrees.
+- `submodules` informa ruta, commit y estado de inicialización (initialized,
+  uninitialized, modified, conflict) offline. Nunca ejecuta `submodule update`.
+
+## Errores y semántica de salida
+
+- `0`: éxito, incluidos resultados vacíos.
+- `2`: error de uso/validación, referencia inválida, límite inválido o mensaje
+  de commit que no valida.
+- Los fallos fatales de Git se devuelven como error de comando con diagnóstico;
+  la capa no intenta recuperación ni escrituras al repositorio.
+
+## Límites
+
+- `dev` es dueño de las comprobaciones de proyecto/build/review/release; `git`
+  solo inspecciona Git.
+- `security` es dueño de hashing, informes firmados, inventario y metadatos de
+  archivos; `git` no debe leer secretos ni reportar metadatos de seguridad.
+- La capa nunca usa la red, así que los datos de remotos son solo los que ya
+  contiene el repositorio local.

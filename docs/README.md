@@ -1,20 +1,42 @@
 # git layer documentation
 
-`xfetch-layers/git` publishes the `git` layer for xfetch.
+`xfetch-layers/git` publishes one installable layer with the top-level command
+`xfetch git`.
 
-| Document | Audience |
-| --- | --- |
-| [Layer structure (English)](en/structure.md) | Maintainers and contributors |
-| [Estructura de la capa (Español)](es/estructura.md) | Mantenedores y contribuyentes |
-| [Feature reference](../src/features/git/README.md) | Users of `xfetch git` |
+## English
+
+- [01 Overview](en/01-overview.md)
+- [02 Usage](en/02-usage.md)
+- [03 Command contracts](en/03-command-contracts.md)
+- [04 Development](en/04-development.md)
+- [05 Testing](en/05-testing.md)
+- [06 Release](en/06-release.md)
+- [07 Troubleshooting](en/07-troubleshooting.md)
+- [Layer structure](en/structure.md)
+
+## Español
+
+- [01 Visión general](es/01-vision-general.md)
+- [02 Uso](es/02-uso.md)
+- [03 Contratos de comandos](es/03-contratos-de-comandos.md)
+- [04 Desarrollo](es/04-desarrollo.md)
+- [05 Pruebas](es/05-pruebas.md)
+- [06 Publicación](es/06-publicacion.md)
+- [07 Solución de problemas](es/07-solucion-de-problemas.md)
+- [Estructura de la capa](es/estructura.md)
 
 ## Quick start
 
 ```bash
-xfetch layer install git
+xfetch layer install git --repo https://github.com/xfetch-layers/git.git
 xfetch git
 xfetch git branch --json
 ```
 
-The repository, layer and top-level command are all named `git`; the catalog
-route points at `xfetch-layers/git`.
+The repository, layer and top-level command are all named `git`. The catalog
+route for this repository has not been published yet; install with `--repo`
+until it is added to `xfetch-layers/catalog`.
+
+## Feature reference
+
+- [git feature](../src/features/git/README.md)

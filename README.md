@@ -8,7 +8,7 @@ installable layer. The layer is published from the `xfetch-layers/git`
 repository under the top-level command `git`.
 
 ```bash
-xfetch layer install git
+xfetch layer install git --repo https://github.com/xfetch-layers/git.git
 xfetch git --short
 xfetch git branch --json
 xfetch git changelog --since v0.1.0
