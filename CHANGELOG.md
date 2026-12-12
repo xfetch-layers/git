@@ -17,6 +17,11 @@
 
 - Repository renamed from `xfetch-layers/github` to `xfetch-layers/git`.
   The layer name and command remain `git`.
+- Split the git feature into one module per command plus `dispatch`,
+  `metadata` and shared `classify` façades.
+- Added GPL-3.0 `LICENSE` and `SECURITY.md` with `x@xscriptor.com`.
+- CI now runs on pushes to `main` and pull requests to `main` or `dev`; added a
+  manual `release.yml` that only runs on `main`.
 - Version bumped to `0.2.0`.
 
 ## 0.1.0 - 11-12-2026

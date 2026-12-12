@@ -1,8 +1,8 @@
 # Git release
 
 The `git` layer is a native layer distributed from
-`github.com/xfetch-layers/git`. It is installed from source with `--repo`
-until its catalog route is published.
+`github.com/xfetch-layers/git` through the `git` route (`priority 20`) in
+`xfetch-layers/catalog`. Users install it by name.
 
 ## Version sources
 
@@ -36,11 +36,24 @@ The current layer version is **0.2.0**. The changelog records both 0.1.0 and
    bash scripts/ci.sh
    ```
 
-5. Commit the version, changelog and index changes.
-6. Create and push the tag (`vX.Y.Z`) and publish the release.
-7. Verify the catalog route when it is added to
-   `xfetch-layers/catalog`; until then users install with
-   `--repo https://github.com/xfetch-layers/git.git`.
+5. Commit the version, changelog and index changes to `dev`.
+6. Create and push the tag (`vX.Y.Z`) on `main` and publish the release.
+   `release.yml` is manual (`workflow_dispatch`) and only runs on `main`; it
+   validates the tag against `Cargo.toml`, `xfetch-layer.json` and
+   `index.json`, then uploads `tar.gz` artifacts with `sha256` sums for Linux,
+   macOS and Windows.
+7. Verify the route resolves from `xfetch-layers/catalog`:
+
+   ```bash
+   xfetch layer install git
+   ```
+
+## CI scope
+
+- `push` runs only on `main`.
+- `pull_request` runs on `main` and `dev`.
+- `workflow_dispatch` allows manual runs.
+- Dependabot targets `dev` weekly for Cargo and GitHub Actions.
 
 ## Versioning rules
 

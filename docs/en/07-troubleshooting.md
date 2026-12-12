@@ -2,11 +2,10 @@
 
 ## `unknown command or layer 'git'`
 
-The catalog route for this repository is not published yet. Install it
-explicitly:
+Install the layer from the routing catalog, then confirm it is present:
 
 ```bash
-xfetch layer install git --repo https://github.com/xfetch-layers/git.git
+xfetch layer install git
 xfetch layer list
 ```
 

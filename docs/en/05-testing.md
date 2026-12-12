@@ -1,7 +1,7 @@
 # Git testing
 
-The `git` layer is validated locally and in CI. Tests live next to the module
-they exercise under `#[cfg(test)] mod tests`.
+The `git` layer is validated locally and in CI. Tests live next to the command
+file they exercise under `#[cfg(test)] mod tests`.
 
 ## Local checks
 
@@ -48,9 +48,10 @@ python3 scripts/generate_catalog.py --check
 
 ## CI
 
-`.github/workflows/ci.yml` runs on Ubuntu with a sibling checkout of
-`xfetch-cli/api` at `dev`, patches `xfetch-layer-api` to that checkout, installs
-Rust stable with `rustfmt` and `clippy`, and runs `scripts/ci.sh`.
+`.github/workflows/ci.yml` runs on pushes to `main` and pull requests to `main`
+or `dev`. It runs on Ubuntu with a sibling checkout of `xfetch-cli/api` at
+`dev`, patches `xfetch-layer-api` to that checkout, installs Rust stable with
+`rustfmt` and `clippy`, and runs `scripts/ci.sh`.
 
 The catalog check fails if `index.json` is out of date relative to
 `xfetch-layer.json` and the generator.

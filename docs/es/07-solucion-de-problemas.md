@@ -2,11 +2,10 @@
 
 ## `unknown command or layer 'git'`
 
-La ruta de catálogo de este repositorio aún no está publicada. Instálala
-explícitamente:
+Instala la capa desde el catálogo de enrutamiento y confirma que aparece:
 
 ```bash
-xfetch layer install git --repo https://github.com/xfetch-layers/git.git
+xfetch layer install git
 xfetch layer list
 ```
 

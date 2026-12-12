@@ -22,12 +22,10 @@ xfetch git --short
 ```
 
 `xfetch layer install .` builds the working tree and installs the native
-binary. A catalog install by name only sees committed repository content.
-Because the catalog route for this repository is not published yet, install
-from the repository explicitly:
+binary. A catalog install by name only sees committed repository content:
 
 ```bash
-xfetch layer install git --repo https://github.com/xfetch-layers/git.git
+xfetch layer install git
 ```
 
 The published dependency is `xfetch-layer-api = "0.3.3"` from crates.io. During
@@ -45,13 +43,15 @@ xfetch-layer-api = { path = "../../api/crates/layer-api" }
    `history`, `workflow`, `hygiene` or `workspace`).
 2. Implement the command there, reusing the shared `context` runner and
    repository model.
-3. Register it in `src/features/git/mod.rs`:
-   - the subcommand dispatch match;
-   - the help text and command metadata;
-   - the usage string.
-4. Add tests next to the module (`#[cfg(test)] mod tests`).
-5. Update the feature README, `02-usage.md` and `03-command-contracts.md`.
-6. Run `bash scripts/ci.sh`.
+3. Register it in the git module façade:
+   - the subcommand match in `src/features/git/dispatch.rs`;
+   - help text and command metadata in `src/features/git/metadata.rs`;
+   - the usage string in `src/features/git/mod.rs`.
+4. Add the command file under its group (`state/`, `history/`, `workflow/`,
+   `hygiene/` or `workspace/`) and re-export it from the group `mod.rs`.
+5. Add tests next to the command (`#[cfg(test)] mod tests`).
+6. Update the feature README, `02-usage.md` and `03-command-contracts.md`.
+7. Run `bash scripts/ci.sh`.
 
 Do not edit `src/main.rs`, `src/features/layer.rs` or
 `src/features/feature.rs` for a normal command. Do not add a new crate or
@@ -60,9 +60,9 @@ catalog entry for a command.
 ## Module conventions
 
 - `context/` owns the bounded `git` runner and repository model.
-- Command groups own their parsers, rendering and tests.
+- Command groups own one file per command plus a thin `mod.rs` façade.
 - Keep `main.rs`, `layer.rs`, `feature.rs` and `mod.rs` thin; `git/mod.rs`
-  dispatches and owns help/describe metadata.
+  wires the feature, `dispatch.rs` routes and `metadata.rs` owns help/describe.
 - Constants and limits live in the module that owns them.
 - Keep commands read-only and offline. Never print diffs, modify the worktree,
   install hooks or access the network.

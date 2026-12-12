@@ -28,14 +28,14 @@
 ## Quick start
 
 ```bash
-xfetch layer install git --repo https://github.com/xfetch-layers/git.git
+xfetch layer install git
 xfetch git
 xfetch git branch --json
 ```
 
-The repository, layer and top-level command are all named `git`. The catalog
-route for this repository has not been published yet; install with `--repo`
-until it is added to `xfetch-layers/catalog`.
+The repository, layer and top-level command are all named `git`. The layer is
+published through the `git` route (`priority 20`) in
+`xfetch-layers/catalog`, so install by name.
 
 ## Feature reference
 

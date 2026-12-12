@@ -39,14 +39,15 @@ ships a layer named `git`, not because a `dev` layer was renamed.
 The crate is a small **feature-first modular monolith**. The git domain is one
 vertical slice under `src/features/git/`, split by responsibility:
 
-1. **Module façade.** `git/mod.rs` exposes a small surface: the `GitFeature`,
-   the usage string, the command metadata and `execute`. Submodules stay
-   private so refactors remain local.
-2. **One responsibility per module.** `context/` owns the git runner and the
-   repository model; `state/` owns status/branch/tags/conflicts; `history/`
-   owns since/stash/changelog/diffstat/contributors; `workflow/` owns
-   commit/hooks; `hygiene/` owns tracked-ignored/ignore/large/binary; and
-   `workspace/` owns worktrees/submodules.
+1. **Module façade.** `git/mod.rs` only wires the `GitFeature`, the usage
+   string and the `commands` re-export. `dispatch.rs` routes subcommands,
+   `metadata.rs` owns help and command metadata, and `classify.rs` holds the
+   shared Conventional Commit classifier. Submodules stay private so refactors
+   remain local.
+2. **One responsibility per command.** `context/` owns the git runner and the
+   repository model; the command groups (`state/`, `history/`, `workflow/`,
+   `hygiene/`, `workspace/`) keep one file per command plus a thin `mod.rs`
+   façade. Shared helpers live in `util/` (`format`, `fs`, `semver`).
 3. **Command pattern.** `GitFeature` implements the internal `Feature` trait
    (`name`, `summary`, `run`, `describe`) and exposes a `static FEATURE`. The
    layer runner reads `LayerRequest`, handles `command`/`describe`/hooks and
@@ -60,8 +61,9 @@ Conventions:
 - Tests live next to the module they exercise in `#[cfg(test)] mod tests`.
 - Limits and constants live in the module that owns them.
 - `main.rs`, `layer.rs` and `feature.rs` stay thin.
-- `util/` is split by concern (`fs`, `semver`) and re-exported through a
-  façade.
+- `git/mod.rs` stays thin; `dispatch.rs` and `metadata.rs` own routing and help.
+- `util/` is split by concern (`format`, `fs`, `semver`) and re-exported
+  through a façade.
 
 ## Repository layout
 
@@ -73,8 +75,14 @@ git/
 ├── index.json
 ├── README.md
 ├── CHANGELOG.md
+├── LICENSE
+├── SECURITY.md
 ├── .gitignore
-├── .github/workflows/ci.yml
+├── .github/
+│   ├── dependabot.yml
+│   └── workflows/
+│       ├── ci.yml
+│       └── release.yml
 ├── scripts/
 │   ├── generate_catalog.py
 │   └── ci.sh
@@ -90,22 +98,51 @@ git/
         ├── layer.rs
         ├── util/
         │   ├── mod.rs
+        │   ├── format.rs
         │   ├── fs.rs
         │   └── semver.rs
         └── git/
             ├── mod.rs
             ├── README.md
+            ├── classify.rs
+            ├── dispatch.rs
+            ├── metadata.rs
             ├── context/
             │   ├── mod.rs
             │   ├── git.rs
             │   ├── status.rs
             │   ├── info.rs
             │   └── refs.rs
-            ├── state/mod.rs
-            ├── history/mod.rs
-            ├── workflow/mod.rs
-            ├── hygiene/mod.rs
-            └── workspace/mod.rs
+            ├── state/
+            │   ├── mod.rs
+            │   ├── status.rs
+            │   ├── branch.rs
+            │   ├── tags.rs
+            │   └── conflicts.rs
+            ├── history/
+            │   ├── mod.rs
+            │   ├── since.rs
+            │   ├── stash.rs
+            │   ├── changelog.rs
+            │   ├── diffstat.rs
+            │   ├── contributors.rs
+            │   └── shortlog.rs
+            ├── workflow/
+            │   ├── mod.rs
+            │   ├── commit.rs
+            │   ├── validate.rs
+            │   └── hooks.rs
+            ├── hygiene/
+            │   ├── mod.rs
+            │   ├── tracked_ignored.rs
+            │   ├── ignore.rs
+            │   ├── large.rs
+            │   ├── binary.rs
+            │   └── sniff.rs
+            └── workspace/
+                ├── mod.rs
+                ├── worktrees.rs
+                └── submodules.rs
 ```
 
 ### `src/main.rs`
@@ -117,8 +154,11 @@ The entry point only calls `features::run()`.
 - `feature.rs` defines the internal `Feature` trait.
 - `layer.rs` reads `LayerRequest`, handles `command`, `describe`, `pre_fetch`
   and `post_render`, invokes the git feature and writes one `LayerResponse`.
-- `git/mod.rs` dispatches subcommands and owns feature help and metadata.
-- `util/` holds path resolution, time and semver helpers.
+- `git/mod.rs` wires the feature trait and command re-export.
+- `git/dispatch.rs` maps subcommands to command modules.
+- `git/metadata.rs` owns feature help and `describe` metadata.
+- `git/classify.rs` classifies Conventional Commit subjects.
+- `util/` holds path resolution, time, formatting and semver helpers.
 
 ## Command surface
 
