@@ -25,7 +25,7 @@ xfetch layer install git
 | Workflow | `commit`, `hooks` | Commit-message validation and hook state |
 | Hygiene | `tracked-ignored`, `ignore`, `large`, `binary` | Ignore rules, tracked files and binary/large files |
 | Workspace | `worktrees`, `submodules` | Worktrees and submodule state |
-| Remote | `repo` | Read-only GitHub metadata with the predominant-language ASCII logo |
+| Remote | `repo` | Read-only GitHub metadata with the predominant-language block-art logo |
 
 All commands accept `--json`. The layer is read-only: it never commits,
 installs hooks, fetches git remotes, checks out worktrees or prints diffs.
@@ -73,8 +73,8 @@ xfetch git commit --help
   hooks or worktrees.
 - It does not use the network except `repo`, a read-only GitHub API lookup for
   repository metadata.
-- The language logos are embedded ASCII art stored under
-  `remote/repo/logos/`; no images are downloaded.
+- The language logos are embedded block art stored under
+  `remote/repo/logos/`; no images are downloaded at runtime.
 - Output is bounded and long lists are capped. Missing upstream data is `none`
   in text and `null` in JSON.
 

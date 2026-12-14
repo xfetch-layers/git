@@ -72,9 +72,12 @@ comando.
 - Los comandos son de solo lectura. Nunca imprimas diffs, modifiques el
   worktree ni instales hooks. Mantené los comandos offline excepto la consulta
   explícita `remote/repo`, que debe ser acotada y de solo lectura.
-- `remote/repo` mantiene un logo ASCII por lenguaje en `remote/repo/logos/`.
-  Deben ser ASCII imprimible, de como máximo 24 columnas y 12 líneas, sin
-  espacios finales; se embeben en tiempo de compilación.
+- `remote/repo` mantiene un logo de bloques por lenguaje en `remote/repo/logos/`.
+  Usá solo espacios y los medios bloques `█`, `▀` y `▄`, de como máximo 24
+  columnas y 12 líneas, sin espacios finales; se embeben en tiempo de
+  compilación. El arte se genera a partir de los logos vectoriales oficiales
+  (Simple Icons/Logos vía Iconify) en tiempo de desarrollo; las marcas
+  pertenecen a sus dueños.
 - La ausencia de upstream es `none` en texto y `null` en JSON.
 
 ## Validación local

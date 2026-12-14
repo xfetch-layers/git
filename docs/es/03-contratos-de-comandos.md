@@ -94,8 +94,9 @@ Cada comando:
 - Los fallos HTTP y de JSON son errores de comando; si falta `/languages`, la
   lista de lenguajes queda vacía.
 - La salida de texto muestra el lenguaje predominante (la primera entrada de
-  `/languages`) con arte ASCII embebido en `remote/repo/logos/*.txt`. Los
-  lenguajes desconocidos usan un logo de respaldo y no agregan consultas de red.
+  `/languages`) con arte de medios bloques embebido en
+  `remote/repo/logos/*.txt`. Los lenguajes desconocidos usan un logo de respaldo
+  y no agregan consultas de red.
 - `--no-logo` oculta el logo, `--glyphs` antepone glifos Nerd Font, `--gap N`
   define el espacio extra tras el logo y `--width N` el ancho disponible. Se
   admiten las variables equivalentes `XFETCH_GIT_LOGO`, `XFETCH_GIT_GLYPHS`,

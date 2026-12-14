@@ -258,23 +258,24 @@ xfetch git repo golang/go --no-logo
 xfetch git repo python/cpython --glyphs
 ```
 
-Shows GitHub repository metadata from the GitHub API with the ASCII logo of the
-predominant language next to the info. This is the only command that uses the
+Shows GitHub repository metadata from the GitHub API with the block-art logo of
+the predominant language next to the info. This is the only command that uses the
 network; it sends one read-only HTTPS request to `api.github.com`. Set
 `GH_TOKEN` or `GITHUB_TOKEN` to raise the API rate limit.
 
 ```text
-     _.-'''-._                  repo: rust-lang/rust
-   .'  _____  '.                author: rust-lang
-  /   /     \   \               languages: Rust, HTML, Shell, C, JavaScript, ...
- |   |  RUST |   |              stars: 122658
-  \   \_____/   /               forks: 16550
-   '.         .'                watchers: 1578
-     '-.....-'                  open issues: 12723
-                                license: Apache-2.0
-                                updated: 2026-12-14T12:03:33Z
-                                url: https://github.com/rust-lang/rust
-                                description: Empowering everyone to build ...
+       ▄▄█▄██▄█▄▄                     repo: rust-lang/rust
+    ▄██████████████▄                  author: rust-lang
+  ▄███▀▀   ▀▀   ▀▀███▄                languages: Rust, HTML, Shell, C, JavaSc...
+ ▄███████████████▄ ███▄               stars: 122662
+▄██▀█▀████▀▀▀▀████ █▀██▄              forks: 16550
+▄██▀▀ ███████████▀ ▀▀██▄              watchers: 1578
+▀██▄  ████▀▀▀████▄  ███▀              open issues: 12725
+▀███████████  █████████▀              license: Apache-2.0
+ ▀████▀▀▀▀▀▀  ▀▀▀▀████▀               updated: 2026-12-14T12:47:21Z
+  ▀███▀█        █▀███▀                url: https://github.com/rust-lang/rust
+    ▀██████▄▄██████▀                  description: Empowering everyone to bui...
+       ▀▀█▀██▀█▀▀
 ```
 
 Layout options:
@@ -289,9 +290,10 @@ Layout options:
   command uses `COLUMNS` and falls back to 80. On narrow terminals the gap
   shrinks before the info is truncated.
 
-The logo art lives in `src/features/git/remote/repo/logos/*.txt` and is compiled
-into the binary; it adds no network requests. Unknown languages use a generic
-git graph.
+The art uses Unicode half blocks (`█`, `▀`, `▄`) and is generated from each
+language's official vector logo. It lives in
+`src/features/git/remote/repo/logos/*.txt` and is compiled into the binary; it
+adds no network requests. Unknown languages use a generic git graph.
 
 JSON keys: `repo`, `author`, `languages[]`, `stars`, `forks`, `watchers`,
 `open_issues`, `license`, `updated`, `url`, `description`.

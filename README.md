@@ -40,7 +40,7 @@ xfetch git repo rust-lang/rust
 | `xfetch git binary` | Tracked binary files |
 | `xfetch git worktrees` | Worktrees, branches and state |
 | `xfetch git submodules` | Submodules and their state |
-| `xfetch git repo <owner/repo>` | GitHub repository metadata with the predominant-language ASCII logo |
+| `xfetch git repo <owner/repo>` | GitHub repository metadata with the predominant-language block-art logo |
 
 Every command accepts `--json`. `status` also accepts `--short`; `large`
 accepts `--limit`/`--threshold`; `binary`, `diffstat` and `contributors`

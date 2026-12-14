@@ -261,23 +261,24 @@ xfetch git repo golang/go --no-logo
 xfetch git repo python/cpython --glyphs
 ```
 
-Muestra metadatos del repositorio desde la API de GitHub con el logo ASCII del
-lenguaje predominante junto a la información. Es el único comando que usa la
+Muestra metadatos del repositorio desde la API de GitHub con el logo de bloques
+del lenguaje predominante junto a la información. Es el único comando que usa la
 red; hace una única consulta HTTPS de solo lectura a `api.github.com`. Definí
 `GH_TOKEN` o `GITHUB_TOKEN` para ampliar el límite de peticiones de la API.
 
 ```text
-     _.-'''-._                  repo: rust-lang/rust
-   .'  _____  '.                author: rust-lang
-  /   /     \   \               languages: Rust, HTML, Shell, C, JavaScript, ...
- |   |  RUST |   |              stars: 122658
-  \   \_____/   /               forks: 16550
-   '.         .'                watchers: 1578
-     '-.....-'                  open issues: 12723
-                                license: Apache-2.0
-                                updated: 2026-12-14T12:03:33Z
-                                url: https://github.com/rust-lang/rust
-                                description: Empowering everyone to build ...
+       ▄▄█▄██▄█▄▄                     repo: rust-lang/rust
+    ▄██████████████▄                  author: rust-lang
+  ▄███▀▀   ▀▀   ▀▀███▄                languages: Rust, HTML, Shell, C, JavaSc...
+ ▄███████████████▄ ███▄               stars: 122662
+▄██▀█▀████▀▀▀▀████ █▀██▄              forks: 16550
+▄██▀▀ ███████████▀ ▀▀██▄              watchers: 1578
+▀██▄  ████▀▀▀████▄  ███▀              open issues: 12725
+▀███████████  █████████▀              license: Apache-2.0
+ ▀████▀▀▀▀▀▀  ▀▀▀▀████▀               updated: 2026-12-14T12:47:21Z
+  ▀███▀█        █▀███▀                url: https://github.com/rust-lang/rust
+    ▀██████▄▄██████▀                  description: Empowering everyone to bui...
+       ▀▀█▀██▀█▀▀
 ```
 
 Opciones de diseño:
@@ -292,9 +293,10 @@ Opciones de diseño:
   `COLUMNS` y luego 80. En terminales angostas el espacio se reduce antes de
   truncar la información.
 
-El arte de los logos vive en `src/features/git/remote/repo/logos/*.txt` y se
-compila dentro del binario; no agrega consultas de red. Los lenguajes
-desconocidos usan un grafo git genérico.
+El arte usa medios bloques Unicode (`█`, `▀`, `▄`) y se genera a partir del logo
+vectorial oficial de cada lenguaje. Vive en
+`src/features/git/remote/repo/logos/*.txt` y se compila dentro del binario; no
+agrega consultas de red. Los lenguajes desconocidos usan un grafo git genérico.
 
 Claves JSON: `repo`, `author`, `languages[]`, `stars`, `forks`, `watchers`,
 `open_issues`, `license`, `updated`, `url`, `description`.
