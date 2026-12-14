@@ -25,7 +25,7 @@ xfetch layer install git
 | Workflow | `commit`, `hooks` | Validación de mensajes de commit y estado de hooks |
 | Higiene | `tracked-ignored`, `ignore`, `large`, `binary` | Reglas de ignore, archivos trackeados y binarios/grandes |
 | Workspace | `worktrees`, `submodules` | Worktrees y estado de submódulos |
-| Remoto | `repo` | Metadatos de repositorio de GitHub, solo lectura (autor, lenguajes, estrellas) |
+| Remoto | `repo` | Metadatos de GitHub de solo lectura con el logo ASCII del lenguaje predominante |
 
 Todos los comandos aceptan `--json`. La capa es de solo lectura: nunca hace
 commits, instala hooks, hace fetch de remotos git, hace checkout de worktrees ni
@@ -74,6 +74,8 @@ xfetch git commit --help
   o worktrees.
 - No usa la red excepto `repo`, una consulta de solo lectura a la API de GitHub
   para metadatos del repositorio.
+- Los logos de lenguaje son arte ASCII embebido en `remote/repo/logos/`; no se
+  descargan imágenes.
 - La salida está acotada y las listas largas tienen límite. La falta de upstream
   es `none` en texto y `null` en JSON.
 
