@@ -41,7 +41,7 @@ xfetch-layer-api = { path = "../../api/crates/layer-api" }
 ## Añadir un comando
 
 1. Elige el grupo de responsabilidad bajo `src/features/git/` (`state`,
-   `history`, `workflow`, `hygiene` o `workspace`).
+   `history`, `workflow`, `hygiene`, `workspace` o `remote`).
 2. Implementa el comando ahí, reutilizando el runner y modelo de repositorio
    compartidos de `context`.
 3. Regístralo en la fachada del módulo git:
@@ -50,8 +50,8 @@ xfetch-layer-api = { path = "../../api/crates/layer-api" }
      `src/features/git/metadata.rs`;
    - la cadena de uso en `src/features/git/mod.rs`.
 4. Añade el archivo del comando en su grupo (`state/`, `history/`,
-   `workflow/`, `hygiene/` o `workspace/`) y re-exportalo desde el `mod.rs`
-   del grupo.
+   `workflow/`, `hygiene/`, `workspace/` o `remote/`) y re-exportalo desde el
+   `mod.rs` del grupo.
 5. Añade tests junto al comando (`#[cfg(test)] mod tests`).
 6. Actualiza el README de la feature, `02-uso.md` y
    `03-contratos-de-comandos.md`.
@@ -69,8 +69,9 @@ comando.
 - Mantén `main.rs`, `layer.rs`, `feature.rs` y `mod.rs` finos; `git/mod.rs`
   cablea la feature, `dispatch.rs` enruta y `metadata.rs` posee ayuda/describe.
 - Las constantes y límites viven en el módulo que los posee.
-- Los comandos son de solo lectura y offline. Nunca imprimas diffs, modifiques
-  el worktree, instales hooks ni accedas a la red.
+- Los comandos son de solo lectura. Nunca imprimas diffs, modifiques el
+  worktree ni instales hooks. Mantené los comandos offline excepto la consulta
+  explícita `remote/repo`, que debe ser acotada y de solo lectura.
 - La ausencia de upstream es `none` en texto y `null` en JSON.
 
 ## Validación local

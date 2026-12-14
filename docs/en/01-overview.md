@@ -25,9 +25,12 @@ xfetch layer install git
 | Workflow | `commit`, `hooks` | Commit-message validation and hook state |
 | Hygiene | `tracked-ignored`, `ignore`, `large`, `binary` | Ignore rules, tracked files and binary/large files |
 | Workspace | `worktrees`, `submodules` | Worktrees and submodule state |
+| Remote | `repo` | Read-only GitHub repository metadata (author, languages, stars) |
 
-All commands accept `--json`. The layer is read-only and offline: it never
-commits, installs hooks, fetches remotes, checks out worktrees or prints diffs.
+All commands accept `--json`. The layer is read-only: it never commits,
+installs hooks, fetches git remotes, checks out worktrees or prints diffs.
+Every command is offline except `repo`, which makes one read-only request to
+`api.github.com`.
 
 ## Requirements
 
@@ -49,6 +52,7 @@ xfetch git since v0.1.0
 xfetch git changelog --since v0.1.0
 xfetch git large --limit 10 --threshold 256
 xfetch git ignore target/debug
+xfetch git repo rust-lang/rust
 ```
 
 Every command owns its help:
@@ -67,6 +71,8 @@ xfetch git commit --help
   belongs to the `security` layer.
 - It never reads secrets, prints diffs or modifies the index, commits, tags,
   hooks or worktrees.
+- It does not use the network except `repo`, a read-only GitHub API lookup for
+  repository metadata.
 - Output is bounded and long lists are capped. Missing upstream data is `none`
   in text and `null` in JSON.
 

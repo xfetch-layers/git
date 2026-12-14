@@ -22,8 +22,9 @@ xfetch git [command] [options]
 - Exit code `0` means success; `2` means invalid arguments or validation
   errors.
 - Missing upstream data is `none` in text and `null` in JSON.
-- The layer is read-only and offline. It never modifies the repository, installs
-  hooks, fetches remotes or prints diffs.
+- The layer is read-only. It never modifies the repository, installs hooks,
+  fetches git remotes or prints diffs. Every command is offline except `repo`,
+  which performs one read-only request to `api.github.com`.
 
 ## Command index
 
@@ -45,6 +46,7 @@ xfetch git large [--limit <N>] [--threshold <KiB>] [--json]
 xfetch git binary [--limit <N>] [--json]
 xfetch git worktrees [--json]
 xfetch git submodules [--json]
+xfetch git repo <owner/repo|url> [--json]
 ```
 
 ## status
@@ -245,6 +247,21 @@ xfetch git submodules --json
 
 Lists submodules, commits and initialization state, offline. JSON keys: `count`,
 `submodules[]` (`path`, `commit`, `state`, `describe`).
+
+## repo
+
+```bash
+xfetch git repo rust-lang/rust
+xfetch git repo https://github.com/rust-lang/rust
+xfetch git repo git@github.com:rust-lang/rust.git --json
+```
+
+Shows GitHub repository metadata from the GitHub API. This is the only command
+that uses the network; it sends one read-only HTTPS request to `api.github.com`.
+Set `GH_TOKEN` or `GITHUB_TOKEN` to raise the API rate limit.
+
+JSON keys: `repo`, `author`, `languages[]`, `stars`, `forks`, `watchers`,
+`open_issues`, `license`, `updated`, `url`, `description`.
 
 ## Defaults and limits
 

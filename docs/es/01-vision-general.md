@@ -25,10 +25,12 @@ xfetch layer install git
 | Workflow | `commit`, `hooks` | Validación de mensajes de commit y estado de hooks |
 | Higiene | `tracked-ignored`, `ignore`, `large`, `binary` | Reglas de ignore, archivos trackeados y binarios/grandes |
 | Workspace | `worktrees`, `submodules` | Worktrees y estado de submódulos |
+| Remoto | `repo` | Metadatos de repositorio de GitHub, solo lectura (autor, lenguajes, estrellas) |
 
-Todos los comandos aceptan `--json`. La capa es de solo lectura y offline: nunca
-hace commits, instala hooks, hace fetch de remotos, hace checkout de worktrees ni
-imprime diffs.
+Todos los comandos aceptan `--json`. La capa es de solo lectura: nunca hace
+commits, instala hooks, hace fetch de remotos git, hace checkout de worktrees ni
+imprime diffs. Todos los comandos son offline excepto `repo`, que hace una
+consulta de solo lectura a `api.github.com`.
 
 ## Requisitos
 
@@ -51,6 +53,7 @@ xfetch git since v0.1.0
 xfetch git changelog --since v0.1.0
 xfetch git large --limit 10 --threshold 256
 xfetch git ignore target/debug
+xfetch git repo rust-lang/rust
 ```
 
 Cada comando tiene su propia ayuda:
@@ -69,6 +72,8 @@ xfetch git commit --help
   corresponde a la capa `security`.
 - Nunca lee secretos, imprime diffs ni modifica el índice, commits, tags, hooks
   o worktrees.
+- No usa la red excepto `repo`, una consulta de solo lectura a la API de GitHub
+  para metadatos del repositorio.
 - La salida está acotada y las listas largas tienen límite. La falta de upstream
   es `none` en texto y `null` en JSON.
 

@@ -12,7 +12,7 @@ xfetch layer install git
 and exposes the top-level command:
 
 ```bash
-xfetch git [status|branch|tags|conflicts|since|stash|changelog|diffstat|contributors|commit|hooks|tracked-ignored|ignore|large|binary|worktrees|submodules]
+xfetch git [status|branch|tags|conflicts|since|stash|changelog|diffstat|contributors|commit|hooks|tracked-ignored|ignore|large|binary|worktrees|submodules|repo]
 ```
 
 The repository, layer and command share the name `git`:
@@ -46,8 +46,8 @@ vertical slice under `src/features/git/`, split by responsibility:
    remain local.
 2. **One responsibility per command.** `context/` owns the git runner and the
    repository model; the command groups (`state/`, `history/`, `workflow/`,
-   `hygiene/`, `workspace/`) keep one file per command plus a thin `mod.rs`
-   façade. Shared helpers live in `util/` (`format`, `fs`, `semver`).
+   `hygiene/`, `workspace/`, `remote/`) keep one file per command plus a thin
+   `mod.rs` façade. Shared helpers live in `util/` (`format`, `fs`, `semver`).
 3. **Command pattern.** `GitFeature` implements the internal `Feature` trait
    (`name`, `summary`, `run`, `describe`) and exposes a `static FEATURE`. The
    layer runner reads `LayerRequest`, handles `command`/`describe`/hooks and
@@ -139,10 +139,19 @@ git/
             │   ├── large.rs
             │   ├── binary.rs
             │   └── sniff.rs
-            └── workspace/
+            ├── workspace/
+            │   ├── mod.rs
+            │   ├── worktrees.rs
+            │   └── submodules.rs
+            └── remote/
                 ├── mod.rs
-                ├── worktrees.rs
-                └── submodules.rs
+                └── repo/
+                    ├── mod.rs
+                    ├── args.rs
+                    ├── fetch.rs
+                    ├── model.rs
+                    ├── parse.rs
+                    └── render.rs
 ```
 
 ### `src/main.rs`
@@ -181,6 +190,7 @@ The entry point only calls `features::run()`.
 | `binary` | Tracked binary files |
 | `worktrees` | Worktrees, branches and state |
 | `submodules` | Submodules and their state |
+| `repo <owner/repo>` | Read-only GitHub repository metadata |
 
 All commands accept `--json`. Validation errors exit with code `2`.
 
@@ -189,7 +199,9 @@ All commands accept `--json`. Validation errors exit with code `2`.
 - Runs `git` from the layer request working directory.
 - `status` fails outside a git repository; commands that cannot run report an
   empty result.
-- Read-only: no commits, hook installation, network access or diff printing.
+- Read-only: no commits, hook installation, git fetches or diff printing.
+- One networked exception: `repo` performs a single bounded, read-only GitHub
+  API request; every other command stays offline.
 - Output is bounded; long lists are capped.
 - Missing upstream data is `none` in text and `null` in JSON.
 
