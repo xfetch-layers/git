@@ -23,8 +23,9 @@ xfetch git [comando] [opciones]
 - El código de salida `0` significa éxito; `2` significa argumentos inválidos o
   errores de validación.
 - La falta de upstream es `none` en texto y `null` en JSON.
-- La capa es de solo lectura y offline. Nunca modifica el repositorio, instala
-  hooks, hace fetch de remotos ni imprime diffs.
+- La capa es de solo lectura. Nunca modifica el repositorio, instala hooks, hace
+  fetch de remotos git ni imprime diffs. Todos los comandos son offline excepto
+  `repo`, que hace una consulta de solo lectura a `api.github.com`.
 
 ## Índice de comandos
 
@@ -46,6 +47,7 @@ xfetch git large [--limit <N>] [--threshold <KiB>] [--json]
 xfetch git binary [--limit <N>] [--json]
 xfetch git worktrees [--json]
 xfetch git submodules [--json]
+xfetch git repo <owner/repo|url> [--json]
 ```
 
 ## status
@@ -248,6 +250,22 @@ xfetch git submodules --json
 
 Lista submódulos, commits y estado de inicialización, offline. Claves JSON:
 `count`, `submodules[]` (`path`, `commit`, `state`, `describe`).
+
+## repo
+
+```bash
+xfetch git repo rust-lang/rust
+xfetch git repo https://github.com/rust-lang/rust
+xfetch git repo git@github.com:rust-lang/rust.git --json
+```
+
+Muestra metadatos del repositorio desde la API de GitHub. Es el único comando
+que usa la red; hace una única consulta HTTPS de solo lectura a
+`api.github.com`. Definí `GH_TOKEN` o `GITHUB_TOKEN` para ampliar el límite de
+peticiones de la API.
+
+Claves JSON: `repo`, `author`, `languages[]`, `stars`, `forks`, `watchers`,
+`open_issues`, `license`, `updated`, `url`, `description`.
 
 ## Defaults y límites
 

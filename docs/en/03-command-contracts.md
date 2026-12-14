@@ -15,6 +15,7 @@ The feature is split by responsibility:
 | `workflow/` | `commit`, `hooks` |
 | `hygiene/` | `tracked-ignored`, `ignore`, `large`, `binary` |
 | `workspace/` | `worktrees`, `submodules` |
+| `remote/` | `repo` (read-only GitHub metadata) |
 
 Detailed syntax and options are in [Usage](02-usage.md); the module layout is in
 [Layer structure](structure.md).
@@ -27,8 +28,9 @@ Every command:
 - accepts `-h`/`--help` and `--json`;
 - prints results to stdout and diagnostics to stderr;
 - returns exit code `2` for invalid arguments or validation errors;
-- is read-only and offline: no commits, hook installation, fetches, checkouts,
-  diffs or repository writes;
+- is read-only: no commits, hook installation, git fetches, checkouts, diffs or
+  repository writes; every command is offline except `repo`, which performs a
+  read-only GitHub API lookup;
 - bounds subprocess output and caps long lists;
 - emits `none` for missing text data and `null` in JSON.
 
@@ -80,6 +82,18 @@ Every command:
   (initialized, uninitialized, modified, conflict) offline. It never runs
   `submodule update`.
 
+## Remote contract
+
+- `repo <owner/repo|url>` accepts `owner/repo`, `https://github.com/owner/repo`
+  and `git@github.com:owner/repo.git`.
+- It performs one bounded, read-only request to `api.github.com/repos/{owner}/{repo}`
+  plus an optional `/languages` request.
+- It never writes the repository, never calls `git fetch` and never uploads
+  repository contents.
+- `GH_TOKEN` or `GITHUB_TOKEN` is optional and only raises the API rate limit.
+- HTTP and JSON failures are command errors; a missing `/languages` response
+  degrades to an empty language list.
+
 ## Error and exit semantics
 
 - `0`: success, including empty result sets.
@@ -93,5 +107,6 @@ Every command:
 - `dev` owns project/build/review/release checks; `git` only inspects Git.
 - `security` owns hashing, signed reports, inventory and file metadata; `git`
   must not read secrets or report security metadata.
-- The layer never uses the network, so remote-tracking data is only what the
-  local repository already contains.
+- Except for the explicit `repo` GitHub lookup, the layer never uses the
+  network, so remote-tracking data is only what the local repository already
+  contains.

@@ -4,6 +4,7 @@ mod dispatch;
 mod history;
 mod hygiene;
 mod metadata;
+mod remote;
 mod state;
 mod workflow;
 mod workspace;
@@ -13,7 +14,7 @@ use xfetch_layer_api::LayerCommand;
 use super::FeatureResult;
 use super::feature::Feature;
 
-pub(crate) const USAGE: &str = "xfetch git [status|branch|tags|conflicts|since|stash|changelog|diffstat|contributors|commit|hooks|tracked-ignored|ignore|large|binary|worktrees|submodules]";
+pub(crate) const USAGE: &str = "xfetch git [status|branch|tags|conflicts|since|stash|changelog|diffstat|contributors|commit|hooks|tracked-ignored|ignore|large|binary|worktrees|submodules|repo]";
 
 pub(crate) struct GitFeature;
 

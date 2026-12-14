@@ -14,6 +14,7 @@ La feature se divide por responsabilidad:
 | `workflow/` | `commit`, `hooks` |
 | `hygiene/` | `tracked-ignored`, `ignore`, `large`, `binary` |
 | `workspace/` | `worktrees`, `submodules` |
+| `remote/` | `repo` (metadatos de GitHub, solo lectura) |
 
 La sintaxis y opciones detalladas están en [Uso](02-uso.md); el layout de
 módulos en [Estructura de la capa](estructura.md).
@@ -26,8 +27,9 @@ Cada comando:
 - acepta `-h`/`--help` y `--json`;
 - imprime resultados en stdout y diagnósticos en stderr;
 - devuelve código `2` para argumentos inválidos o errores de validación;
-- es de solo lectura y offline: sin commits, instalación de hooks, fetches,
-  checkouts, diffs ni escrituras al repositorio;
+- es de solo lectura: sin commits, instalación de hooks, fetches git, checkouts,
+  diffs ni escrituras al repositorio; todos los comandos son offline excepto
+  `repo`, que hace una consulta de solo lectura a la API de GitHub;
 - acota la salida de subprocesos y limita listas largas;
 - emite `none` para texto ausente y `null` en JSON.
 
@@ -80,6 +82,18 @@ Cada comando:
 - `submodules` informa ruta, commit y estado de inicialización (initialized,
   uninitialized, modified, conflict) offline. Nunca ejecuta `submodule update`.
 
+## Contrato remoto
+
+- `repo <owner/repo|url>` acepta `owner/repo`, `https://github.com/owner/repo`
+  y `git@github.com:owner/repo.git`.
+- Hace una consulta acotada y de solo lectura a
+  `api.github.com/repos/{owner}/{repo}` más una consulta opcional a `/languages`.
+- Nunca escribe el repositorio, nunca llama a `git fetch` y nunca sube contenido
+  del repositorio.
+- `GH_TOKEN` o `GITHUB_TOKEN` es opcional y solo amplía el límite de la API.
+- Los fallos HTTP y de JSON son errores de comando; si falta `/languages`, la
+  lista de lenguajes queda vacía.
+
 ## Errores y semántica de salida
 
 - `0`: éxito, incluidos resultados vacíos.
@@ -94,5 +108,5 @@ Cada comando:
   solo inspecciona Git.
 - `security` es dueño de hashing, informes firmados, inventario y metadatos de
   archivos; `git` no debe leer secretos ni reportar metadatos de seguridad.
-- La capa nunca usa la red, así que los datos de remotos son solo los que ya
-  contiene el repositorio local.
+- Excepto la consulta explícita `repo` a GitHub, la capa nunca usa la red, así
+  que los datos de remotos son solo los que ya contiene el repositorio local.

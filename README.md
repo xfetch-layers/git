@@ -16,6 +16,7 @@ xfetch git large --limit 10 --threshold 256
 xfetch git ignore target/debug
 xfetch git diffstat v0.1.0
 xfetch git worktrees
+xfetch git repo rust-lang/rust
 ```
 
 ## Commands
@@ -39,6 +40,7 @@ xfetch git worktrees
 | `xfetch git binary` | Tracked binary files |
 | `xfetch git worktrees` | Worktrees, branches and state |
 | `xfetch git submodules` | Submodules and their state |
+| `xfetch git repo <owner/repo>` | GitHub repository metadata (author, languages, stars) |
 
 Every command accepts `--json`. `status` also accepts `--short`; `large`
 accepts `--limit`/`--threshold`; `binary`, `diffstat` and `contributors`
@@ -62,6 +64,7 @@ xfetch git commit --help
 
 ## Safety
 
-The layer is read-only and offline. It never modifies the repository, installs
-hooks, fetches remotes or prints diffs. Output is bounded and long lists are
-capped.
+The layer is read-only. Every command is offline except `xfetch git repo`,
+which makes a single read-only HTTPS request to `api.github.com`. It never
+modifies the repository, installs hooks, fetches git remotes or prints diffs.
+Output is bounded and long lists are capped.

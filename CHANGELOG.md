@@ -1,5 +1,16 @@
 # Changelog
 
+## Unreleased
+
+### Added
+
+- `repo <owner/repo|url>`: GitHub repository metadata (author, languages,
+  stars, forks, watchers, open issues, license, last update, description),
+  with `--json`. Native port of the `commands/github` wasm command. This is the
+  only networked command in the layer: one read-only request to
+  `api.github.com`, with optional `GH_TOKEN`/`GITHUB_TOKEN`.
+- `ureq` HTTP client, pinned to `3.5.2` to match the core toolchain.
+
 ## 0.2.0 - 11-12-2026
 
 ### Added

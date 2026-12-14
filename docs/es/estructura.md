@@ -11,7 +11,7 @@ xfetch layer install git
 y expone el comando top-level:
 
 ```bash
-xfetch git [status|branch|tags|conflicts|since|stash|changelog|diffstat|contributors|commit|hooks|tracked-ignored|ignore|large|binary|worktrees|submodules]
+xfetch git [status|branch|tags|conflicts|since|stash|changelog|diffstat|contributors|commit|hooks|tracked-ignored|ignore|large|binary|worktrees|submodules|repo]
 ```
 
 El repositorio, la capa y el comando comparten el nombre `git`:
@@ -46,9 +46,9 @@ responsabilidad:
    quedan privados para que los refactors sean locales.
 2. **Una responsabilidad por comando.** `context/` posee el runner de git y el
    modelo del repositorio; los grupos de comandos (`state/`, `history/`,
-   `workflow/`, `hygiene/`, `workspace/`) mantienen un archivo por comando más
-   una fachada `mod.rs` delgada. Los helpers compartidos viven en `util/`
-   (`format`, `fs`, `semver`).
+   `workflow/`, `hygiene/`, `workspace/`, `remote/`) mantienen un archivo por
+   comando más una fachada `mod.rs` delgada. Los helpers compartidos viven en
+   `util/` (`format`, `fs`, `semver`).
 3. **Patrón comando.** `GitFeature` implementa el trait interno `Feature`
    (`name`, `summary`, `run`, `describe`) y expone un `static FEATURE`. El
    runner de capa lee `LayerRequest`, maneja `command`/`describe`/hooks y
@@ -141,10 +141,19 @@ git/
             │   ├── large.rs
             │   ├── binary.rs
             │   └── sniff.rs
-            └── workspace/
+            ├── workspace/
+            │   ├── mod.rs
+            │   ├── worktrees.rs
+            │   └── submodules.rs
+            └── remote/
                 ├── mod.rs
-                ├── worktrees.rs
-                └── submodules.rs
+                └── repo/
+                    ├── mod.rs
+                    ├── args.rs
+                    ├── fetch.rs
+                    ├── model.rs
+                    ├── parse.rs
+                    └── render.rs
 ```
 
 ### `src/main.rs`
@@ -180,6 +189,7 @@ El punto de entrada solo llama a `features::run()`.
 | `binary` | Archivos binarios trackeados |
 | `worktrees` | Worktrees, ramas y estado |
 | `submodules` | Submódulos y su estado |
+| `repo <owner/repo>` | Metadatos de repositorio de GitHub, solo lectura |
 
 Todos aceptan `--json`. Los errores de validación salen con código `2`.
 
@@ -188,7 +198,10 @@ Todos aceptan `--json`. Los errores de validación salen con código `2`.
 - Ejecuta `git` desde el working directory del request.
 - `status` falla fuera de un repositorio git; los comandos que no pueden correr
   devuelven un resultado vacío.
-- Solo lectura: no commitea, no instala hooks, no usa red ni imprime diffs.
+- Solo lectura: no commitea, no instala hooks, no hace fetch de remotos git ni
+  imprime diffs.
+- Una excepción de red: `repo` hace una consulta acotada y de solo lectura a la
+  API de GitHub; el resto de los comandos permanece offline.
 - La salida está acotada; las listas largas se recortan.
 - La falta de upstream se muestra como `none` en texto y `null` en JSON.
 

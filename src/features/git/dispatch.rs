@@ -1,6 +1,6 @@
 use crate::features::FeatureResult;
 
-use super::{history, hygiene, metadata, state, workflow, workspace};
+use super::{history, hygiene, metadata, remote, state, workflow, workspace};
 
 pub(crate) fn execute(args: &[String], cwd: Option<&str>) -> Result<FeatureResult, String> {
     let Some(first) = args.first() else {
@@ -31,6 +31,7 @@ pub(crate) fn execute(args: &[String], cwd: Option<&str>) -> Result<FeatureResul
         "binary" => hygiene::binary(rest, cwd),
         "worktrees" => workspace::worktrees(rest, cwd),
         "submodules" => workspace::submodules(rest, cwd),
+        "repo" => remote::repo(rest),
         other => Err(format!(
             "unknown git command '{other}'\n\n{}",
             metadata::help()

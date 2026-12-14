@@ -40,7 +40,7 @@ xfetch-layer-api = { path = "../../api/crates/layer-api" }
 ## Adding a command
 
 1. Choose the responsibility group under `src/features/git/` (`state`,
-   `history`, `workflow`, `hygiene` or `workspace`).
+   `history`, `workflow`, `hygiene`, `workspace` or `remote`).
 2. Implement the command there, reusing the shared `context` runner and
    repository model.
 3. Register it in the git module façade:
@@ -48,7 +48,8 @@ xfetch-layer-api = { path = "../../api/crates/layer-api" }
    - help text and command metadata in `src/features/git/metadata.rs`;
    - the usage string in `src/features/git/mod.rs`.
 4. Add the command file under its group (`state/`, `history/`, `workflow/`,
-   `hygiene/` or `workspace/`) and re-export it from the group `mod.rs`.
+   `hygiene/`, `workspace/` or `remote/`) and re-export it from the group
+   `mod.rs`.
 5. Add tests next to the command (`#[cfg(test)] mod tests`).
 6. Update the feature README, `02-usage.md` and `03-command-contracts.md`.
 7. Run `bash scripts/ci.sh`.
@@ -64,8 +65,9 @@ catalog entry for a command.
 - Keep `main.rs`, `layer.rs`, `feature.rs` and `mod.rs` thin; `git/mod.rs`
   wires the feature, `dispatch.rs` routes and `metadata.rs` owns help/describe.
 - Constants and limits live in the module that owns them.
-- Keep commands read-only and offline. Never print diffs, modify the worktree,
-  install hooks or access the network.
+- Keep commands read-only. Never print diffs, modify the worktree or install
+  hooks. Keep commands offline except the explicit `remote/repo` metadata
+  lookup, which must stay bounded and read-only.
 - Missing upstream data is `none` in text and `null` in JSON.
 
 ## Local validation
