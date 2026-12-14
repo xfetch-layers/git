@@ -1,0 +1,91 @@
+name: Build release artifacts
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing version tag pointing at the main commit running this workflow
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  release:
+    name: Release artifact (${{ matrix.target }})
+    if: github.ref == 'refs/heads/main'
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            target: x86_64-unknown-linux-gnu
+            extension: ""
+          - os: macos-latest
+            target: aarch64-apple-darwin
+            extension: ""
+          - os: windows-latest
+            target: x86_64-pc-windows-msvc
+            extension: .exe
+    defaults:
+      run:
+        shell: bash
+    env:
+      RELEASE_TAG: ${{ inputs.tag }}
+      RELEASE_TARGET: ${{ matrix.target }}
+      EXE_EXTENSION: ${{ matrix.extension }}
+      CARGO_NET_GIT_FETCH_WITH_CLI: "true"
+    steps:
+      - name: Validate tag syntax
+        run: '[[ "$RELEASE_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]'
+      - uses: actions/checkout@v4
+        with:
+          ref: refs/tags/${{ inputs.tag }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Check release commit and versions
+        run: |
+          if [[ "$(git rev-parse HEAD)" != "$GITHUB_SHA" ]]; then
+            echo "The tag must point to the main commit that started this workflow."
+            exit 1
+          fi
+          python - <<'PY'
+          import json, os, re
+          from pathlib import Path
+          package = re.search(r'^version = "([^"]+)"$', Path("Cargo.toml").read_text(), re.M)[1]
+          manifest = json.loads(Path("xfetch-layer.json").read_text())
+          index = json.loads(Path("index.json").read_text())
+          versions = [package, manifest["version"], index["entries"][0]["version"]]
+          if any(f"v{version}" != os.environ["RELEASE_TAG"] for version in versions):
+              raise SystemExit("Tag, package, manifest and layer index versions must match")
+          PY
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Test and build locked dependencies
+        run: |
+          cargo test --locked --target "$RELEASE_TARGET"
+          cargo build --release --locked --target "$RELEASE_TARGET"
+      - name: Package binary and checksum
+        run: |
+          python - <<'PY'
+          import hashlib, os, tarfile
+          from pathlib import Path
+
+          tag = os.environ["RELEASE_TAG"]
+          target = os.environ["RELEASE_TARGET"]
+          binary = f"xfetch-layer-git{os.environ['EXE_EXTENSION']}"
+          Path("dist").mkdir(exist_ok=True)
+          archive = Path("dist") / f"xfetch-layer-git-{tag}-{target}.tar.gz"
+          with tarfile.open(archive, "w:gz") as artifact:
+              artifact.add(Path("target") / target / "release" / binary, arcname=binary)
+              artifact.add("LICENSE")
+          with archive.open("rb") as file:
+              digest = hashlib.file_digest(file, "sha256").hexdigest()
+          archive.with_name(archive.name + ".sha256").write_text(f"{digest}  {archive.name}\n")
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: xfetch-layer-git-${{ matrix.target }}
+          path: dist/
+          if-no-files-found: error

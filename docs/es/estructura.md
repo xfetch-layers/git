@@ -11,7 +11,7 @@ xfetch layer install git
 y expone el comando top-level:
 
 ```bash
-xfetch git [status|branch|tags|conflicts|since|stash|changelog|diffstat|contributors|commit|hooks|tracked-ignored|ignore|large|binary|worktrees|submodules]
+xfetch git [status|branch|tags|conflicts|since|stash|changelog|diffstat|contributors|commit|hooks|tracked-ignored|ignore|large|binary|worktrees|submodules|repo]
 ```
 
 El repositorio, la capa y el comando comparten el nombre `git`:
@@ -39,14 +39,16 @@ El crate es un **monolito modular feature-first** pequeño. El dominio git es
 una sola rebanada vertical bajo `src/features/git/`, dividida por
 responsabilidad:
 
-1. **Fachada de módulo.** `git/mod.rs` expone una superficie chica: el
-   `GitFeature`, el string de uso, la metadata de comandos y `execute`. Los
-   submódulos quedan privados para que los refactors sean locales.
-2. **Una responsabilidad por módulo.** `context/` posee el runner de git y el
-   modelo del repositorio; `state/` posee status/branch/tags/conflicts;
-   `history/` posee since/stash/changelog/diffstat/contributors; `workflow/`
-   posee commit/hooks; `hygiene/` posee tracked-ignored/ignore/large/binary; y
-   `workspace/` posee worktrees/submodules.
+1. **Fachada de módulo.** `git/mod.rs` solo cablea el `GitFeature`, el string
+   de uso y el re-export de `commands`. `dispatch.rs` enruta subcomandos,
+   `metadata.rs` posee la ayuda y la metadata de comandos, y `classify.rs`
+   guarda el clasificador compartido de Conventional Commits. Los submódulos
+   quedan privados para que los refactors sean locales.
+2. **Una responsabilidad por comando.** `context/` posee el runner de git y el
+   modelo del repositorio; los grupos de comandos (`state/`, `history/`,
+   `workflow/`, `hygiene/`, `workspace/`, `remote/`) mantienen un archivo por
+   comando más una fachada `mod.rs` delgada. Los helpers compartidos viven en
+   `util/` (`format`, `fs`, `semver`).
 3. **Patrón comando.** `GitFeature` implementa el trait interno `Feature`
    (`name`, `summary`, `run`, `describe`) y expone un `static FEATURE`. El
    runner de capa lee `LayerRequest`, maneja `command`/`describe`/hooks y
@@ -60,8 +62,10 @@ Convenciones:
 - Los tests viven junto al módulo que prueban en `#[cfg(test)] mod tests`.
 - Los límites y constantes viven en el módulo que los posee.
 - `main.rs`, `layer.rs` y `feature.rs` se mantienen finos.
-- `util/` se divide por incumbencia (`fs`, `semver`) y se re-exporta mediante
-  una fachada.
+- `git/mod.rs` se mantiene fino; `dispatch.rs` y `metadata.rs` poseen el
+  enrutamiento y la ayuda.
+- `util/` se divide por incumbencia (`format`, `fs`, `semver`) y se re-exporta
+  mediante una fachada.
 
 ## Layout del repositorio
 
@@ -73,8 +77,14 @@ git/
 ├── index.json
 ├── README.md
 ├── CHANGELOG.md
+├── LICENSE
+├── SECURITY.md
 ├── .gitignore
-├── .github/workflows/ci.yml
+├── .github/
+│   ├── dependabot.yml
+│   └── workflows/
+│       ├── ci.yml
+│       └── release.yml
 ├── scripts/
 │   ├── generate_catalog.py
 │   └── ci.sh
@@ -90,22 +100,64 @@ git/
         ├── layer.rs
         ├── util/
         │   ├── mod.rs
+        │   ├── format.rs
         │   ├── fs.rs
         │   └── semver.rs
         └── git/
             ├── mod.rs
             ├── README.md
+            ├── classify.rs
+            ├── dispatch.rs
+            ├── metadata.rs
             ├── context/
             │   ├── mod.rs
             │   ├── git.rs
             │   ├── status.rs
             │   ├── info.rs
             │   └── refs.rs
-            ├── state/mod.rs
-            ├── history/mod.rs
-            ├── workflow/mod.rs
-            ├── hygiene/mod.rs
-            └── workspace/mod.rs
+            ├── state/
+            │   ├── mod.rs
+            │   ├── status.rs
+            │   ├── branch.rs
+            │   ├── tags.rs
+            │   └── conflicts.rs
+            ├── history/
+            │   ├── mod.rs
+            │   ├── since.rs
+            │   ├── stash.rs
+            │   ├── changelog.rs
+            │   ├── diffstat.rs
+            │   ├── contributors.rs
+            │   └── shortlog.rs
+            ├── workflow/
+            │   ├── mod.rs
+            │   ├── commit.rs
+            │   ├── validate.rs
+            │   └── hooks.rs
+            ├── hygiene/
+            │   ├── mod.rs
+            │   ├── tracked_ignored.rs
+            │   ├── ignore.rs
+            │   ├── large.rs
+            │   ├── binary.rs
+            │   └── sniff.rs
+            ├── workspace/
+            │   ├── mod.rs
+            │   ├── worktrees.rs
+            │   └── submodules.rs
+            └── remote/
+                ├── mod.rs
+                └── repo/
+                    ├── mod.rs
+                    ├── args.rs
+                    ├── config.rs
+                    ├── fetch.rs
+                    ├── logo.rs
+                    ├── model.rs
+                    ├── parse.rs
+                    ├── render.rs
+                    └── logos/
+                        └── *.txt
 ```
 
 ### `src/main.rs`
@@ -141,6 +193,7 @@ El punto de entrada solo llama a `features::run()`.
 | `binary` | Archivos binarios trackeados |
 | `worktrees` | Worktrees, ramas y estado |
 | `submodules` | Submódulos y su estado |
+| `repo <owner/repo>` | Metadatos de repositorio de GitHub, solo lectura |
 
 Todos aceptan `--json`. Los errores de validación salen con código `2`.
 
@@ -149,7 +202,10 @@ Todos aceptan `--json`. Los errores de validación salen con código `2`.
 - Ejecuta `git` desde el working directory del request.
 - `status` falla fuera de un repositorio git; los comandos que no pueden correr
   devuelven un resultado vacío.
-- Solo lectura: no commitea, no instala hooks, no usa red ni imprime diffs.
+- Solo lectura: no commitea, no instala hooks, no hace fetch de remotos git ni
+  imprime diffs.
+- Una excepción de red: `repo` hace una consulta acotada y de solo lectura a la
+  API de GitHub; el resto de los comandos permanece offline.
 - La salida está acotada; las listas largas se recortan.
 - La falta de upstream se muestra como `none` en texto y `null` en JSON.
 

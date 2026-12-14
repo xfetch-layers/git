@@ -1,5 +1,29 @@
 # Changelog
 
+## Unreleased
+
+### Added
+
+- `repo <owner/repo|url>`: GitHub repository metadata (author, languages,
+  stars, forks, watchers, open issues, license, last update, description),
+  with `--json`. Native port of the `commands/github` wasm command. This is the
+  only networked command in the layer: one read-only request to
+  `api.github.com`, with optional `GH_TOKEN`/`GITHUB_TOKEN`.
+- `repo` text layout: side-by-side block-art logo of the predominant language and
+  the info column, with `--no-logo`, `--no-glyphs`, `--gap N`, `--width N` and
+  matching `XFETCH_GIT_*` environment variables. Unknown languages use a
+  fallback logo.
+- Embedded half-block logos for 24 languages under `remote/repo/logos/`,
+  generated from official vector art, plus
+  `unicode-width` for correct truncation.
+- `ureq` HTTP client, pinned to `3.5.2` to match the core toolchain.
+
+### Changed
+
+- `repo` now shows the logo and Nerd Font glyphs by default. Use `--no-logo`
+  and `--no-glyphs` (or `XFETCH_GIT_LOGO=off` and `XFETCH_GIT_GLYPHS=off`) to
+  turn them off.
+
 ## 0.2.0 - 11-12-2026
 
 ### Added
@@ -17,6 +41,11 @@
 
 - Repository renamed from `xfetch-layers/github` to `xfetch-layers/git`.
   The layer name and command remain `git`.
+- Split the git feature into one module per command plus `dispatch`,
+  `metadata` and shared `classify` façades.
+- Added GPL-3.0 `LICENSE` and `SECURITY.md` with `x@xscriptor.com`.
+- CI now runs on pushes to `main` and pull requests to `main` or `dev`; added a
+  manual `release.yml` that only runs on `main`.
 - Version bumped to `0.2.0`.
 
 ## 0.1.0 - 11-12-2026

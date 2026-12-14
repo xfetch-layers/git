@@ -29,3 +29,19 @@ pub(crate) fn is_semver(value: &str) -> bool {
 fn is_number(value: &str) -> bool {
     !value.is_empty() && value.chars().all(|c| c.is_ascii_digit())
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn recognises_semver() {
+        assert!(is_semver("1.2.3"));
+        assert!(is_semver("v1.2.3"));
+        assert!(is_semver("1.2.3-rc.1"));
+        assert!(is_semver("1.2.3+build.5"));
+        assert!(!is_semver("1.2"));
+        assert!(!is_semver("release"));
+        assert!(!is_semver("1.2.3.4"));
+    }
+}

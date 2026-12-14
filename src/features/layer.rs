@@ -49,12 +49,13 @@ fn command(request: &LayerRequest) -> Result<(), String> {
 }
 
 fn describe() -> Result<(), String> {
+    let root = git::FEATURE.describe();
     let mut description = LayerDescription::new(
         git::FEATURE.name(),
         env!("CARGO_PKG_VERSION"),
         git::FEATURE.summary(),
     );
-    description.usage = git::USAGE.to_string();
+    description.usage = root.usage;
     description.commands = git::commands();
     write_layer_description(&description)
 }
