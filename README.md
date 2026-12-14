@@ -45,9 +45,9 @@ xfetch git repo rust-lang/rust
 Every command accepts `--json`. `status` also accepts `--short`; `large`
 accepts `--limit`/`--threshold`; `binary`, `diffstat` and `contributors`
 accept `--limit`; `since`, `changelog`, `diffstat` and `contributors` accept a
-reference; and `commit` accepts `--free`. `repo` also accepts `--no-logo`,
-`--glyphs`, `--gap N` and `--width N`; run `xfetch git repo --help` for the
-layout environment variables.
+reference; and `commit` accepts `--free`. `repo` shows the logo and Nerd Font
+glyphs by default and accepts `--no-logo`, `--no-glyphs`, `--gap N` and
+`--width N`; run `xfetch git repo --help` for the layout environment variables.
 
 Each command owns its help:
 

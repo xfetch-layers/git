@@ -51,7 +51,7 @@ fn build(
 ) -> Options {
     Options {
         logo: flags.logo.or(env_logo).unwrap_or(true),
-        glyphs: flags.glyphs.or(env_glyphs).unwrap_or(false),
+        glyphs: flags.glyphs.or(env_glyphs).unwrap_or(true),
         gap: flags.gap.or(env_gap).unwrap_or(DEFAULT_GAP).min(MAX_GAP),
         width: flags
             .width
@@ -101,13 +101,13 @@ mod tests {
     }
 
     #[test]
-    fn defaults_keep_logo_and_disable_glyphs() {
+    fn defaults_keep_logo_and_glyphs() {
         let options = build(flags(None, None, None, None), None, None, None, None, None);
         assert_eq!(
             options,
             Options {
                 logo: true,
-                glyphs: false,
+                glyphs: true,
                 gap: DEFAULT_GAP,
                 width: DEFAULT_WIDTH,
             }
