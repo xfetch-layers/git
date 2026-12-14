@@ -97,8 +97,9 @@ Cada comando:
   `/languages`) con arte de medios bloques embebido en
   `remote/repo/logos/*.txt`. Los lenguajes desconocidos usan un logo de respaldo
   y no agregan consultas de red.
-- `--no-logo` oculta el logo, `--glyphs` antepone glifos Nerd Font, `--gap N`
-  define el espacio extra tras el logo y `--width N` el ancho disponible. Se
+- `--no-logo` oculta el logo, `--glyphs` (por defecto) antepone glifos Nerd Font,
+  `--no-glyphs` los desactiva, `--gap N` define el espacio extra tras el logo y
+  `--width N` el ancho disponible. Se
   admiten las variables equivalentes `XFETCH_GIT_LOGO`, `XFETCH_GIT_GLYPHS`,
   `XFETCH_GIT_GAP` y `XFETCH_GIT_WIDTH`. `--json` ignora las opciones de diseño.
 

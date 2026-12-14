@@ -286,12 +286,16 @@ Opciones de diseño:
 - `--no-logo` (o `XFETCH_GIT_LOGO=off`) imprime solo la columna de información;
   `--logo` (por defecto) muestra el logo.
 - `--glyphs` (o `XFETCH_GIT_GLYPHS=on`) antepone un glifo Nerd Font a cada línea.
-  Está desactivado por defecto porque requiere una fuente parcheada.
+  Está activado por defecto; usá `--no-glyphs` (o `XFETCH_GIT_GLYPHS=off`) si tu
+  fuente no tiene los glifos.
 - `--gap N` (o `XFETCH_GIT_GAP=N`) define el espacio extra tras el logo; por
   defecto es 12, igual que el diseño del núcleo de xfetch.
 - `--width N` (o `XFETCH_GIT_WIDTH=N`) define el ancho disponible. Sin él se usa
   `COLUMNS` y luego 80. En terminales angostas el espacio se reduce antes de
   truncar la información.
+
+El ejemplo omite los glifos Nerd Font para facilitar la lectura; están activados
+por defecto.
 
 El arte usa medios bloques Unicode (`█`, `▀`, `▄`) y se genera a partir del logo
 vectorial oficial de cada lenguaje. Vive en

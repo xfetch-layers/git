@@ -283,12 +283,15 @@ Layout options:
 - `--no-logo` (or `XFETCH_GIT_LOGO=off`) prints only the info column;
   `--logo` (default) shows the logo.
 - `--glyphs` (or `XFETCH_GIT_GLYPHS=on`) prefixes each line with a Nerd Font
-  glyph. It is off by default because it needs a patched font.
+  glyph. It is on by default; use `--no-glyphs` (or
+  `XFETCH_GIT_GLYPHS=off`) if your font lacks the glyphs.
 - `--gap N` (or `XFETCH_GIT_GAP=N`) sets the extra gap after the logo; the
   default is 12, matching the core xfetch layout.
 - `--width N` (or `XFETCH_GIT_WIDTH=N`) sets the width budget. Without it the
   command uses `COLUMNS` and falls back to 80. On narrow terminals the gap
   shrinks before the info is truncated.
+
+The example omits the Nerd Font glyphs for readability; they are on by default.
 
 The art uses Unicode half blocks (`█`, `▀`, `▄`) and is generated from each
 language's official vector logo. It lives in

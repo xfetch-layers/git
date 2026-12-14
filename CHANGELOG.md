@@ -10,13 +10,19 @@
   only networked command in the layer: one read-only request to
   `api.github.com`, with optional `GH_TOKEN`/`GITHUB_TOKEN`.
 - `repo` text layout: side-by-side block-art logo of the predominant language and
-  the info column, with `--no-logo`, `--glyphs`, `--gap N`, `--width N` and
+  the info column, with `--no-logo`, `--no-glyphs`, `--gap N`, `--width N` and
   matching `XFETCH_GIT_*` environment variables. Unknown languages use a
   fallback logo.
 - Embedded half-block logos for 24 languages under `remote/repo/logos/`,
   generated from official vector art, plus
   `unicode-width` for correct truncation.
 - `ureq` HTTP client, pinned to `3.5.2` to match the core toolchain.
+
+### Changed
+
+- `repo` now shows the logo and Nerd Font glyphs by default. Use `--no-logo`
+  and `--no-glyphs` (or `XFETCH_GIT_LOGO=off` and `XFETCH_GIT_GLYPHS=off`) to
+  turn them off.
 
 ## 0.2.0 - 11-12-2026
 
