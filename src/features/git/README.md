@@ -27,12 +27,13 @@ xfetch git [status] [--json|--short]
 | `git binary` | Tracked binary files |
 | `git worktrees` | Worktrees, branches and state |
 | `git submodules` | Submodules and their state |
-| `git repo <owner/repo>` | GitHub repository metadata (author, languages, stars) |
+| `git repo <owner/repo>` | GitHub repository metadata with the predominant-language ASCII logo |
 
 Every command accepts `--json`. `status` also accepts `--short`; `large`
 accepts `--limit`/`--threshold`; `binary`, `diffstat` and `contributors` accept
 `--limit`; `since`, `changelog`, `diffstat` and `contributors` accept a
-reference; and `commit` accepts `--free`.
+reference; and `commit` accepts `--free`. `repo` also accepts `--no-logo`,
+`--glyphs`, `--gap N` and `--width N`.
 
 ## Examples
 
@@ -51,6 +52,8 @@ xfetch git worktrees
 xfetch git submodules
 xfetch git repo rust-lang/rust
 xfetch git repo https://github.com/rust-lang/rust --json
+xfetch git repo golang/go --no-logo
+xfetch git repo python/cpython --glyphs
 ```
 
 ## Behavior
@@ -60,6 +63,9 @@ xfetch git repo https://github.com/rust-lang/rust --json
   that cannot run report an empty result instead.
 - It does not modify the repository or install hooks. Only `repo` uses the
   network, through a single read-only GitHub API request.
+- `repo` renders the predominant language from embedded ASCII art in
+  `remote/repo/logos/*.txt`. Logo, glyphs, gap and width are controlled by
+  flags or `XFETCH_GIT_*` environment variables. No images or extra requests.
 - Missing upstream information is reported as `none` in text and `null` in JSON.
 - Output is bounded; long lists are capped and large diffs are never printed.
 

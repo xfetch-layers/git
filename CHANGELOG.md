@@ -9,6 +9,12 @@
   with `--json`. Native port of the `commands/github` wasm command. This is the
   only networked command in the layer: one read-only request to
   `api.github.com`, with optional `GH_TOKEN`/`GITHUB_TOKEN`.
+- `repo` text layout: side-by-side ASCII logo of the predominant language and
+  the info column, with `--no-logo`, `--glyphs`, `--gap N`, `--width N` and
+  matching `XFETCH_GIT_*` environment variables. Unknown languages use a
+  fallback logo.
+- Embedded ASCII logos for 24 languages under `remote/repo/logos/`, plus
+  `unicode-width` for correct truncation.
 - `ureq` HTTP client, pinned to `3.5.2` to match the core toolchain.
 
 ## 0.2.0 - 11-12-2026

@@ -257,12 +257,44 @@ Lista submódulos, commits y estado de inicialización, offline. Claves JSON:
 xfetch git repo rust-lang/rust
 xfetch git repo https://github.com/rust-lang/rust
 xfetch git repo git@github.com:rust-lang/rust.git --json
+xfetch git repo golang/go --no-logo
+xfetch git repo python/cpython --glyphs
 ```
 
-Muestra metadatos del repositorio desde la API de GitHub. Es el único comando
-que usa la red; hace una única consulta HTTPS de solo lectura a
-`api.github.com`. Definí `GH_TOKEN` o `GITHUB_TOKEN` para ampliar el límite de
-peticiones de la API.
+Muestra metadatos del repositorio desde la API de GitHub con el logo ASCII del
+lenguaje predominante junto a la información. Es el único comando que usa la
+red; hace una única consulta HTTPS de solo lectura a `api.github.com`. Definí
+`GH_TOKEN` o `GITHUB_TOKEN` para ampliar el límite de peticiones de la API.
+
+```text
+     _.-'''-._                  repo: rust-lang/rust
+   .'  _____  '.                author: rust-lang
+  /   /     \   \               languages: Rust, HTML, Shell, C, JavaScript, ...
+ |   |  RUST |   |              stars: 122658
+  \   \_____/   /               forks: 16550
+   '.         .'                watchers: 1578
+     '-.....-'                  open issues: 12723
+                                license: Apache-2.0
+                                updated: 2026-12-14T12:03:33Z
+                                url: https://github.com/rust-lang/rust
+                                description: Empowering everyone to build ...
+```
+
+Opciones de diseño:
+
+- `--no-logo` (o `XFETCH_GIT_LOGO=off`) imprime solo la columna de información;
+  `--logo` (por defecto) muestra el logo.
+- `--glyphs` (o `XFETCH_GIT_GLYPHS=on`) antepone un glifo Nerd Font a cada línea.
+  Está desactivado por defecto porque requiere una fuente parcheada.
+- `--gap N` (o `XFETCH_GIT_GAP=N`) define el espacio extra tras el logo; por
+  defecto es 12, igual que el diseño del núcleo de xfetch.
+- `--width N` (o `XFETCH_GIT_WIDTH=N`) define el ancho disponible. Sin él se usa
+  `COLUMNS` y luego 80. En terminales angostas el espacio se reduce antes de
+  truncar la información.
+
+El arte de los logos vive en `src/features/git/remote/repo/logos/*.txt` y se
+compila dentro del binario; no agrega consultas de red. Los lenguajes
+desconocidos usan un grafo git genérico.
 
 Claves JSON: `repo`, `author`, `languages[]`, `stars`, `forks`, `watchers`,
 `open_issues`, `license`, `updated`, `url`, `description`.

@@ -148,10 +148,14 @@ git/
                 └── repo/
                     ├── mod.rs
                     ├── args.rs
+                    ├── config.rs
                     ├── fetch.rs
+                    ├── logo.rs
                     ├── model.rs
                     ├── parse.rs
-                    └── render.rs
+                    ├── render.rs
+                    └── logos/
+                        └── *.txt
 ```
 
 ### `src/main.rs`

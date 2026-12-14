@@ -40,12 +40,14 @@ xfetch git repo rust-lang/rust
 | `xfetch git binary` | Tracked binary files |
 | `xfetch git worktrees` | Worktrees, branches and state |
 | `xfetch git submodules` | Submodules and their state |
-| `xfetch git repo <owner/repo>` | GitHub repository metadata (author, languages, stars) |
+| `xfetch git repo <owner/repo>` | GitHub repository metadata with the predominant-language ASCII logo |
 
 Every command accepts `--json`. `status` also accepts `--short`; `large`
 accepts `--limit`/`--threshold`; `binary`, `diffstat` and `contributors`
 accept `--limit`; `since`, `changelog`, `diffstat` and `contributors` accept a
-reference; and `commit` accepts `--free`.
+reference; and `commit` accepts `--free`. `repo` also accepts `--no-logo`,
+`--glyphs`, `--gap N` and `--width N`; run `xfetch git repo --help` for the
+layout environment variables.
 
 Each command owns its help:
 

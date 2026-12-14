@@ -72,6 +72,9 @@ comando.
 - Los comandos son de solo lectura. Nunca imprimas diffs, modifiques el
   worktree ni instales hooks. Mantené los comandos offline excepto la consulta
   explícita `remote/repo`, que debe ser acotada y de solo lectura.
+- `remote/repo` mantiene un logo ASCII por lenguaje en `remote/repo/logos/`.
+  Deben ser ASCII imprimible, de como máximo 24 columnas y 12 líneas, sin
+  espacios finales; se embeben en tiempo de compilación.
 - La ausencia de upstream es `none` en texto y `null` en JSON.
 
 ## Validación local

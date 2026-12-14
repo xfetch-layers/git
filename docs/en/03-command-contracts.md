@@ -93,6 +93,14 @@ Every command:
 - `GH_TOKEN` or `GITHUB_TOKEN` is optional and only raises the API rate limit.
 - HTTP and JSON failures are command errors; a missing `/languages` response
   degrades to an empty language list.
+- Text output renders the predominant language (the first `/languages` entry)
+  from embedded ASCII art in `remote/repo/logos/*.txt`. Unknown languages use a
+  fallback logo and add no network requests.
+- `--no-logo` hides the logo, `--glyphs` prefixes Nerd Font glyphs, `--gap N`
+  sets the extra logo gap and `--width N` sets the layout budget. Equivalent
+  `XFETCH_GIT_LOGO`, `XFETCH_GIT_GLYPHS`, `XFETCH_GIT_GAP` and
+  `XFETCH_GIT_WIDTH` environment variables are supported. `--json` ignores all
+  layout options.
 
 ## Error and exit semantics
 
