@@ -94,8 +94,8 @@ Every command:
 - HTTP and JSON failures are command errors; a missing `/languages` response
   degrades to an empty language list.
 - Text output renders the predominant language (the first `/languages` entry)
-  from embedded ASCII art in `remote/repo/logos/*.txt`. Unknown languages use a
-  fallback logo and add no network requests.
+  from embedded half-block art in `remote/repo/logos/*.txt`. Unknown languages
+  use a fallback logo and add no network requests.
 - `--no-logo` hides the logo, `--glyphs` prefixes Nerd Font glyphs, `--gap N`
   sets the extra logo gap and `--width N` sets the layout budget. Equivalent
   `XFETCH_GIT_LOGO`, `XFETCH_GIT_GLYPHS`, `XFETCH_GIT_GAP` and

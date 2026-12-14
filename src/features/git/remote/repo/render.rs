@@ -6,7 +6,7 @@ use super::logo;
 
 const GAP: usize = 2;
 const ELLIPSIS: &str = "...";
-const MIN_INFO_WIDTH: usize = 20;
+const MIN_INFO_WIDTH: usize = 12;
 
 const GLYPH_REPO: &str = "\u{f09b}";
 const GLYPH_AUTHOR: &str = "\u{f007}";
@@ -204,9 +204,8 @@ mod tests {
     fn renders_logo_side_by_side() {
         let text = text(&model(), &options(true, false, 12, 200));
         let lines = text.lines().collect::<Vec<_>>();
-        assert!(lines[0].contains(".-"));
         assert!(lines[0].contains("repo: rust-lang/rust"));
-        assert!(lines[3].contains("RUST"));
+        assert!(lines[0].contains('█') || lines[0].contains('▀') || lines[0].contains('▄'));
         assert!(lines[3].contains("stars: 100"));
     }
 
@@ -251,6 +250,8 @@ mod tests {
     #[test]
     fn uses_fallback_logo_without_languages() {
         let model = json!({ "languages": [], "repo": "a/b" });
-        assert!(text(&model, &options(true, false, 12, 200)).contains("o---o"));
+        let text = text(&model, &options(true, false, 12, 200));
+        assert!(text.contains("repo: a/b"));
+        assert!(text.contains('█') || text.contains('▀') || text.contains('▄'));
     }
 }

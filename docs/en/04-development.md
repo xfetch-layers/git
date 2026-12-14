@@ -68,9 +68,11 @@ catalog entry for a command.
 - Keep commands read-only. Never print diffs, modify the worktree or install
   hooks. Keep commands offline except the explicit `remote/repo` metadata
   lookup, which must stay bounded and read-only.
-- `remote/repo` keeps one ASCII logo per language under `remote/repo/logos/`.
-  Keep them printable ASCII, at most 24 columns and 12 lines, with no trailing
-  spaces; they are embedded at compile time.
+- `remote/repo` keeps one block-art logo per language under `remote/repo/logos/`.
+  Use only spaces and the half-block characters `█`, `▀` and `▄`, at most 24
+  columns and 12 lines, with no trailing spaces; they are embedded at compile
+  time. The art is generated from official vector logos (Simple Icons/Logos via
+  Iconify) at development time; trademarks belong to their owners.
 - Missing upstream data is `none` in text and `null` in JSON.
 
 ## Local validation

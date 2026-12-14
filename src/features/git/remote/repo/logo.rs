@@ -102,12 +102,15 @@ mod tests {
     use super::*;
 
     #[test]
-    fn every_logo_is_safe_ascii() {
+    fn every_logo_is_safe_blocks() {
         for art in ALL {
             assert!(!art.trim().is_empty());
             assert!(art.lines().count() <= 12);
             for line in art.lines() {
-                assert!(line.chars().all(|value| (' '..='~').contains(&value)));
+                assert!(
+                    line.chars()
+                        .all(|value| matches!(value, ' ' | '█' | '▀' | '▄'))
+                );
                 assert!(line.chars().count() <= 24);
                 assert!(!line.ends_with(' '));
             }

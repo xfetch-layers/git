@@ -84,7 +84,7 @@ pub(crate) fn commands() -> Vec<LayerCommand> {
             ),
             (
                 "git repo",
-                "GitHub repository metadata with the predominant-language ASCII logo",
+                "GitHub repository metadata with the predominant-language block-art logo",
                 "xfetch git repo <owner/repo|url> [options]",
             ),
         ]

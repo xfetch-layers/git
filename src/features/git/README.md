@@ -27,7 +27,7 @@ xfetch git [status] [--json|--short]
 | `git binary` | Tracked binary files |
 | `git worktrees` | Worktrees, branches and state |
 | `git submodules` | Submodules and their state |
-| `git repo <owner/repo>` | GitHub repository metadata with the predominant-language ASCII logo |
+| `git repo <owner/repo>` | GitHub repository metadata with the predominant-language block-art logo |
 
 Every command accepts `--json`. `status` also accepts `--short`; `large`
 accepts `--limit`/`--threshold`; `binary`, `diffstat` and `contributors` accept
@@ -63,7 +63,7 @@ xfetch git repo python/cpython --glyphs
   that cannot run report an empty result instead.
 - It does not modify the repository or install hooks. Only `repo` uses the
   network, through a single read-only GitHub API request.
-- `repo` renders the predominant language from embedded ASCII art in
+- `repo` renders the predominant language from embedded block art in
   `remote/repo/logos/*.txt`. Logo, glyphs, gap and width are controlled by
   flags or `XFETCH_GIT_*` environment variables. No images or extra requests.
 - Missing upstream information is reported as `none` in text and `null` in JSON.
