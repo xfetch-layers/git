@@ -36,7 +36,7 @@ python3 scripts/generate_catalog.py --check
 
 - Parsers de la salida de `git` de cada comando, incluidos casos vacíos y
   líneas mal formadas.
-- Comandos de estado (`status`, `branch`, `tags`, `conflicts`).
+- Comandos de estado (`status`, `branch`, `tags`, `release`, `conflicts`).
 - Comandos de historial (`since`, `stash`, `changelog`, `diffstat`,
   `contributors`).
 - Validación de workflow (`commit`, `hooks`).

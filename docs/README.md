@@ -37,6 +37,11 @@ The repository, layer and top-level command are all named `git`. The layer is
 published through the `git` route (`priority 20`) in
 `xfetch-layers/catalog`, so install by name.
 
-## Feature reference
+## Feature references
 
-- [git feature](../src/features/git/README.md)
+Full command morphology, options, outputs and JSON contracts for the `git`
+feature live under `en/features/` and `es/features/`.
+
+| Feature | English | Español |
+| --- | --- | --- |
+| `git` | [en/features/git.md](en/features/git.md) | [es/features/git.md](es/features/git.md) |

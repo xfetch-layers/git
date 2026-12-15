@@ -17,6 +17,11 @@ pub(crate) fn commands() -> Vec<LayerCommand> {
                 "xfetch git tags [--json]",
             ),
             (
+                "git release",
+                "Check clean worktree and release tag",
+                "xfetch git release <version> [--json]",
+            ),
+            (
                 "git conflicts",
                 "Files with unresolved merge conflicts",
                 "xfetch git conflicts [--json]",
@@ -108,6 +113,6 @@ pub(crate) fn root_command() -> LayerCommand {
 
 pub(super) fn help() -> String {
     format!(
-        "Usage: {USAGE}\n\nRepository state, history and hygiene.\n\nCommands:\n  status           Repository, branch, commit, status and upstream\n  branch           Local branches with upstream, ahead/behind and markers\n  tags             Tags, latest tag and commits since it\n  conflicts        Files with unresolved merge conflicts\n  since [ref]      Commits, files and authors since a reference\n  stash            Stash entries\n  changelog        Draft a changelog from conventional commits\n  diffstat [ref]   Changed files and lines since a ref or the working tree\n  contributors     Top authors by commit count\n  commit <msg>     Validate a commit message\n  hooks            Git hooks and their state\n  tracked-ignored  Tracked files that match .gitignore\n  ignore <path>    Explain which .gitignore rule matches a path\n  large            Largest tracked files\n  binary           Tracked binary files\n  worktrees        Worktrees, branches and state\n  submodules       Submodules and their state\n  repo <owner/repo> GitHub metadata with the predominant-language logo\n\nRun 'xfetch git <command> --help' for command options.\n"
+        "Usage: {USAGE}\n\nRepository state, history and hygiene.\n\nCommands:\n  status           Repository, branch, commit, status and upstream\n  branch           Local branches with upstream, ahead/behind and markers\n  tags             Tags, latest tag and commits since it\n  release <version> Check clean worktree and release tag\n  conflicts        Files with unresolved merge conflicts\n  since [ref]      Commits, files and authors since a reference\n  stash            Stash entries\n  changelog        Draft a changelog from conventional commits\n  diffstat [ref]   Changed files and lines since a ref or the working tree\n  contributors     Top authors by commit count\n  commit <msg>     Validate a commit message\n  hooks            Git hooks and their state\n  tracked-ignored  Tracked files that match .gitignore\n  ignore <path>    Explain which .gitignore rule matches a path\n  large            Largest tracked files\n  binary           Tracked binary files\n  worktrees        Worktrees, branches and state\n  submodules       Submodules and their state\n  repo <owner/repo> GitHub metadata with the predominant-language logo\n\nRun 'xfetch git <command> --help' for command options.\n"
     )
 }

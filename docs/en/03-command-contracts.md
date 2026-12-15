@@ -10,15 +10,16 @@ The feature is split by responsibility:
 | Module | Responsibility |
 | --- | --- |
 | `context/` | Git runner, repository model, branch/status helpers |
-| `state/` | `status`, `branch`, `tags`, `conflicts` |
+| `state/` | `status`, `branch`, `tags`, `release`, `conflicts` |
 | `history/` | `since`, `stash`, `changelog`, `diffstat`, `contributors` |
 | `workflow/` | `commit`, `hooks` |
 | `hygiene/` | `tracked-ignored`, `ignore`, `large`, `binary` |
 | `workspace/` | `worktrees`, `submodules` |
 | `remote/` | `repo` (read-only GitHub metadata) |
 
-Detailed syntax and options are in [Usage](02-usage.md); the module layout is in
-[Layer structure](structure.md).
+Detailed syntax and options are in [Usage](02-usage.md) and the full command
+morphology is in the [git feature reference](features/git.md); the module layout
+is in [Layer structure](structure.md).
 
 ## Common contract
 
@@ -42,6 +43,9 @@ Every command:
   exists. Missing upstream is `none`/`null`.
 - `tags` reports tags, the latest tag and commits since it. Non-semver tags are
   still listed with `semver: false`.
+- `release <version>` requires a Git repository and checks a clean worktree and
+  the existence of tag `v<version>` or `<version>`. It reports `checks[]` with
+  `ok`/`warn` and exits `2` when either check fails; it never creates tags.
 - `conflicts` reports unresolved merge paths; an empty result is successful.
 
 ## History contracts
@@ -106,14 +110,15 @@ Every command:
 ## Error and exit semantics
 
 - `0`: success, including empty result sets.
-- `2`: usage/validation error, invalid reference, invalid limit, or a commit
-  message that fails validation.
+- `2`: usage/validation error, invalid reference, invalid limit, a commit
+  message that fails validation, or a failed `release` readiness check.
 - Fatal Git failures are returned as command errors with a diagnostic; the
   layer does not attempt recovery or repository writes.
 
 ## Boundaries
 
-- `dev` owns project/build/review/release checks; `git` only inspects Git.
+- `dev` owns project/build/review/version checks; `git` owns Git inspection
+  including release cleanliness and tags.
 - `security` owns hashing, signed reports, inventory and file metadata; `git`
   must not read secrets or report security metadata.
 - Except for the explicit `repo` GitHub lookup, the layer never uses the

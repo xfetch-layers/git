@@ -53,8 +53,10 @@ xfetch-layer-api = { path = "../../api/crates/layer-api" }
    `workflow/`, `hygiene/`, `workspace/` o `remote/`) y re-exportalo desde el
    `mod.rs` del grupo.
 5. Añade tests junto al comando (`#[cfg(test)] mod tests`).
-6. Actualiza el README de la feature, `02-uso.md` y
-   `03-contratos-de-comandos.md`.
+6. Actualiza `docs/en/features/git.md` y `docs/es/features/git.md` con la
+   morfología completa de comandos, y extiende `02-uso.md`/`02-usage.md` y
+   `03-contratos-de-comandos.md`/`03-command-contracts.md`. No pongas archivos
+   Markdown bajo `src/features/`.
 7. Ejecuta `bash scripts/ci.sh`.
 
 No edites `src/main.rs`, `src/features/layer.rs` ni `src/features/feature.rs`
@@ -66,6 +68,9 @@ comando.
 - `context/` es dueño del runner acotado de `git` y del modelo de repositorio.
 - Los grupos de comandos mantienen un archivo por comando más una fachada
   `mod.rs` delgada.
+- No viven archivos Markdown bajo `src/`: la referencia de la feature es
+  `docs/en/features/git.md` y `docs/es/features/git.md`, y los capítulos de
+  estructura viven bajo `docs/<lang>/structure/`.
 - Mantén `main.rs`, `layer.rs`, `feature.rs` y `mod.rs` finos; `git/mod.rs`
   cablea la feature, `dispatch.rs` enruta y `metadata.rs` posee ayuda/describe.
 - Las constantes y límites viven en el módulo que los posee.
