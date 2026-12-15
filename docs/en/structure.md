@@ -1,258 +1,76 @@
-# Git layer structure
+# Structure
 
-## One repository, one layer
+> X: **Feature-first modular monolith: one crate with the git feature as a vertical slice that owns commands, parsing, IO and tests; module façades, explicit command dispatch, a thin protocol core, and the feature's documentation separated from code under `docs/<lang>/features/`.**
 
-`xfetch-layers/git` publishes **one layer** named `git`. It is installed
-once:
+## Where everything lives
 
-```bash
-xfetch layer install git
-```
-
-and exposes the top-level command:
-
-```bash
-xfetch git [status|branch|tags|conflicts|since|stash|changelog|diffstat|contributors|commit|hooks|tracked-ignored|ignore|large|binary|worktrees|submodules|repo]
-```
-
-The repository, layer and command share the name `git`:
-
-- repository: `xfetch-layers/git`
-- layer name: `git`
-- installed binary: `xfetch-layer-git`
-- command: `xfetch git ...`
-
-The core resolves the first top-level token as a layer name, so a layer can
-only expose one top-level command. `xfetch git` exists because this repository
-ships a layer named `git`, not because a `dev` layer was renamed.
-
-## Why this model
-
-- One install, one update, one version for the git surface.
-- No `dev` prefix in every invocation.
-- Independent catalog entry and release train.
-- Shared JSON, help and tests inside one crate.
-- The layer can grow its git subcommands without changing the core.
-
-## Architecture and design pattern
-
-The crate is a small **feature-first modular monolith**. The git domain is one
-vertical slice under `src/features/git/`, split by responsibility:
-
-1. **Module façade.** `git/mod.rs` only wires the `GitFeature`, the usage
-   string and the `commands` re-export. `dispatch.rs` routes subcommands,
-   `metadata.rs` owns help and command metadata, and `classify.rs` holds the
-   shared Conventional Commit classifier. Submodules stay private so refactors
-   remain local.
-2. **One responsibility per command.** `context/` owns the git runner and the
-   repository model; the command groups (`state/`, `history/`, `workflow/`,
-   `hygiene/`, `workspace/`, `remote/`) keep one file per command plus a thin
-   `mod.rs` façade. Shared helpers live in `util/` (`format`, `fs`, `semver`).
-3. **Command pattern.** `GitFeature` implements the internal `Feature` trait
-   (`name`, `summary`, `run`, `describe`) and exposes a `static FEATURE`. The
-   layer runner reads `LayerRequest`, handles `command`/`describe`/hooks and
-   delegates to the feature.
-4. **Collect → model → render.** Commands run bounded `git` subprocesses,
-   build a small JSON model and render text or `--json` output. Parsers and
-   validators are separate from IO.
-
-Conventions:
-
-- Tests live next to the module they exercise in `#[cfg(test)] mod tests`.
-- Limits and constants live in the module that owns them.
-- `main.rs`, `layer.rs` and `feature.rs` stay thin.
-- `git/mod.rs` stays thin; `dispatch.rs` and `metadata.rs` own routing and help.
-- `util/` is split by concern (`format`, `fs`, `semver`) and re-exported
-  through a façade.
-
-## Repository layout
+Four top-level territories separate code, documentation, automation and layer
+metadata. Arrows explain what belongs at each level and what may live inside.
 
 ```text
-git/
-├── Cargo.toml
-├── Cargo.lock
-├── xfetch-layer.json
-├── index.json
-├── README.md
-├── CHANGELOG.md
-├── LICENSE
-├── SECURITY.md
-├── .gitignore
-├── .github/
-│   ├── dependabot.yml
-│   └── workflows/
-│       ├── ci.yml
-│       └── release.yml
-├── scripts/
-│   ├── generate_catalog.py
-│   └── ci.sh
-├── docs/
-│   ├── README.md
-│   ├── en/structure.md
-│   └── es/estructura.md
-└── src/
-    ├── main.rs
-    └── features/
-        ├── mod.rs
-        ├── feature.rs
-        ├── layer.rs
-        ├── util/
-        │   ├── mod.rs
-        │   ├── format.rs
-        │   ├── fs.rs
-        │   └── semver.rs
-        └── git/
-            ├── mod.rs
-            ├── README.md
-            ├── classify.rs
-            ├── dispatch.rs
-            ├── metadata.rs
-            ├── context/
-            │   ├── mod.rs
-            │   ├── git.rs
-            │   ├── status.rs
-            │   ├── info.rs
-            │   └── refs.rs
-            ├── state/
-            │   ├── mod.rs
-            │   ├── status.rs
-            │   ├── branch.rs
-            │   ├── tags.rs
-            │   └── conflicts.rs
-            ├── history/
-            │   ├── mod.rs
-            │   ├── since.rs
-            │   ├── stash.rs
-            │   ├── changelog.rs
-            │   ├── diffstat.rs
-            │   ├── contributors.rs
-            │   └── shortlog.rs
-            ├── workflow/
-            │   ├── mod.rs
-            │   ├── commit.rs
-            │   ├── validate.rs
-            │   └── hooks.rs
-            ├── hygiene/
-            │   ├── mod.rs
-            │   ├── tracked_ignored.rs
-            │   ├── ignore.rs
-            │   ├── large.rs
-            │   ├── binary.rs
-            │   └── sniff.rs
-            ├── workspace/
-            │   ├── mod.rs
-            │   ├── worktrees.rs
-            │   └── submodules.rs
-            └── remote/
-                ├── mod.rs
-                └── repo/
-                    ├── mod.rs
-                    ├── args.rs
-                    ├── config.rs
-                    ├── fetch.rs
-                    ├── logo.rs
-                    ├── model.rs
-                    ├── parse.rs
-                    ├── render.rs
-                    └── logos/
-                        └── *.txt
+git/                                  -> repository root: one crate, one installable layer
+├── Cargo.toml, Cargo.lock, xfetch-layer.json, index.json, README.md, CHANGELOG.md, LICENSE, SECURITY.md
+│                                     -> crate, layer manifest, catalog entry, entry point and history
+├── .gitignore, .github/              -> ignore rules, dependabot and ci/release workflows
+├── src/                              -> CODE ONLY: no Markdown files live here
+│   ├── main.rs                       -> binary entry point; calls features::run()
+│   └── features/                     -> thin protocol core + single git feature slice
+│       ├── mod.rs, feature.rs, layer.rs -> feature trait, layer runner and protocol
+│       ├── util/                     -> shared helpers by concern (format, fs, semver)
+│       └── git/                      -> mod.rs façade, dispatch.rs, metadata.rs, classify.rs
+│           ├── context/              -> bounded git runner and repository model helpers
+│           ├── state/                -> status, branch, tags, release, conflicts
+│           ├── history/              -> since, stash, changelog, diffstat, contributors
+│           ├── workflow/             -> commit, hooks
+│           ├── hygiene/              -> tracked-ignored, ignore, large, binary
+│           ├── workspace/            -> worktrees, submodules
+│           └── remote/               -> repo (GitHub metadata) and embedded language logos
+├── docs/                             -> DOCUMENTATION ONLY: mirrors languages
+│   ├── README.md                     -> documentation index
+│   ├── en/                           -> guides 01–07, structure.md map/index, features/git.md, structure/*.md
+│   └── es/                           -> guides 01–07, estructura.md map/index, features/git.md, structure/*.md
+├── scripts/                          -> generate_catalog.py and ci.sh
+└── .github/workflows/               -> ci.yml and release.yml
 ```
 
-### `src/main.rs`
+### Rules of place and subdivision
 
-The entry point only calls `features::run()`.
+- **Domains never mix.** Code lives under `src/`, docs under `docs/`, automation
+  under `scripts/` and `.github/`, metadata at the root. No `.md` file belongs
+  under `src/`.
+- **One feature = one code folder + one doc file per language.** The `git`
+  feature lives in `src/features/git/` and is documented in
+  `docs/en/features/git.md` and `docs/es/features/git.md`. `mod.rs` is its
+  façade; subcommands are grouped by responsibility (`state/`, `history/`,
+  `workflow/`, `hygiene/`, `workspace/`, `remote/`), one file per command plus a
+  thin `mod.rs`; shared helpers live in `context/` and `util/`. Tests stay
+  beside their module.
+- **Docs mirror by language and audience.** `docs/en/` and `docs/es/` each hold
+  general guides, `structure.md`/`estructura.md` as essential map and index,
+  `features/git.md` with full command morphology, and `structure/` with the
+  detailed chapters linked below. `docs/README.md` indexes both languages.
+- **Thin core, explicit growth.** `main.rs`, `layer.rs`, `feature.rs` and
+  `git/mod.rs` stay thin; `dispatch.rs` routes and `metadata.rs` owns help and
+  command metadata. Adding a command adds its module, registration, docs in both
+  languages and tests.
 
-### `src/features/`
+## Summary of the rest
 
-- `feature.rs` defines the internal `Feature` trait.
-- `layer.rs` reads `LayerRequest`, handles `command`, `describe`, `pre_fetch`
-  and `post_render`, invokes the git feature and writes one `LayerResponse`.
-- `git/mod.rs` wires the feature trait and command re-export.
-- `git/dispatch.rs` maps subcommands to command modules.
-- `git/metadata.rs` owns feature help and `describe` metadata.
-- `git/classify.rs` classifies Conventional Commit subjects.
-- `util/` holds path resolution, time, formatting and semver helpers.
+This page is the essential map; remaining material is split into focused docs:
 
-## Command surface
+- **Model and architecture:** one installable layer with one `git` feature
+  slice; feature-first modular monolith with façades, command dispatch and
+  collect → model → render. It only inspects Git.
+- **Code and packaging:** full repository tree, command surface and behavior,
+  layer manifest, catalog entry and release checklist.
+- **Development and scope:** adding commands, command contracts, validation,
+  local install, `xfetch-layer-api` dependency model, candidate utilities and
+  the boundary with `dev`/`security`.
 
-| Command | Purpose |
-| --- | --- |
-| `xfetch git` / `status` | Repository, branch, commit, status and upstream |
-| `branch` | Local branches with upstream, ahead/behind and markers |
-| `tags` | Tags, latest tag and commits since it |
-| `conflicts` | Files with unresolved merge conflicts |
-| `since [ref]` | Commits, files and authors since a reference |
-| `stash` | Stash entries |
-| `changelog` | Draft a changelog from conventional commits |
-| `diffstat [ref]` | Changed files and lines since a ref or the working tree |
-| `contributors` | Top authors by commit count |
-| `commit <msg>` | Validate a commit message |
-| `hooks` | Git hooks and their state |
-| `tracked-ignored` | Tracked files that match `.gitignore` |
-| `ignore <path>` | Explain which `.gitignore` rule matches a path |
-| `large` | Largest tracked files |
-| `binary` | Tracked binary files |
-| `worktrees` | Worktrees, branches and state |
-| `submodules` | Submodules and their state |
-| `repo <owner/repo>` | Read-only GitHub repository metadata |
+## Structure detail index
 
-All commands accept `--json`. Validation errors exit with code `2`.
-
-## Behavior
-
-- Runs `git` from the layer request working directory.
-- `status` fails outside a git repository; commands that cannot run report an
-  empty result.
-- Read-only: no commits, hook installation, git fetches or diff printing.
-- One networked exception: `repo` performs a single bounded, read-only GitHub
-  API request; every other command stays offline.
-- Output is bounded; long lists are capped.
-- Missing upstream data is `none` in text and `null` in JSON.
-
-## Candidate git utilities
-
-The first batch is implemented: `conflicts`, `diffstat`, `contributors`,
-`ignore`, `worktrees` and `submodules`. Remaining read-only additions that fit
-this layer and do not overlap `dev` or `security`:
-
-| Candidate | Command | Notes |
-| --- | --- | --- |
-| Activity | `xfetch git activity` | Commit counts per period from local history. |
-| Hotspots | `xfetch git hotspots` | Most frequently changed files. |
-| LFS | `xfetch git lfs` | LFS files and pointers, offline. |
-| Shallow | `xfetch git shallow` | Shallow clone state. |
-| Sparse checkout | `xfetch git sparse` | Sparse-checkout state. |
-
-The `security` layer owns inventory, hashing, signing, secrets, file metadata
-and SSH keys. This layer must not read secrets or report security metadata.
-
-## Manifest
-
-```json
-{
-  "manifest_version": 1,
-  "name": "git",
-  "version": "0.2.0",
-  "description": "Git repository state, history and hygiene for xfetch",
-  "kind": "layer",
-  "runtime": "native",
-  "entry": "run",
-  "sdk_version": "0.3.3",
-  "min_xfetch_version": "1.0.5",
-  "limits": {
-    "timeout_ms": 30000,
-    "memory_mb": 64,
-    "output_kb": 128,
-    "host_call_kb": 64
-  }
-}
-```
-
-## Validation
-
-```bash
-bash scripts/ci.sh
-```
-
-The script runs `cargo fmt --check`, `cargo clippy --all-targets -D warnings`,
-`cargo test`, the catalog generator check and a JSON syntax check.
+- [01 Architecture](structure/01-architecture.md) — model, why it exists, design pattern and conventions.
+- [02 Code layout](structure/02-code-layout.md) — full tree, protocol core, module groups, command surface and behavior.
+- [03 Layer and release](structure/03-layer-and-release.md) — manifest, catalog entry, version sources and release checklist.
+- [04 Development](structure/04-development.md) — adding commands, contracts, validation, install and dependencies.
+- [05 Candidates and boundaries](structure/05-candidates-and-boundaries.md) — candidate git utilities and layer boundaries.

@@ -14,7 +14,7 @@ use xfetch_layer_api::LayerCommand;
 use super::FeatureResult;
 use super::feature::Feature;
 
-pub(crate) const USAGE: &str = "xfetch git [status|branch|tags|conflicts|since|stash|changelog|diffstat|contributors|commit|hooks|tracked-ignored|ignore|large|binary|worktrees|submodules|repo]";
+pub(crate) const USAGE: &str = "xfetch git [status|branch|tags|release|conflicts|since|stash|changelog|diffstat|contributors|commit|hooks|tracked-ignored|ignore|large|binary|worktrees|submodules|repo]";
 
 pub(crate) struct GitFeature;
 

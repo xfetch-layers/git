@@ -20,7 +20,7 @@ xfetch layer install git
 
 | Grupo | Comandos | Propósito |
 | --- | --- | --- |
-| Estado | `status`, `branch`, `tags`, `conflicts` | Contexto del repositorio, ramas, tags y conflictos |
+| Estado | `status`, `branch`, `tags`, `release`, `conflicts` | Contexto del repositorio, ramas, tags, preparación de release y conflictos |
 | Historial | `since`, `stash`, `changelog`, `diffstat`, `contributors` | Historial local, archivos cambiados, autores y borrador de changelog |
 | Workflow | `commit`, `hooks` | Validación de mensajes de commit y estado de hooks |
 | Higiene | `tracked-ignored`, `ignore`, `large`, `binary` | Reglas de ignore, archivos trackeados y binarios/grandes |
@@ -49,6 +49,7 @@ consulta de solo lectura a `api.github.com`.
 xfetch git --short
 xfetch git branch --json
 xfetch git tags
+xfetch git release 0.2.0
 xfetch git since v0.1.0
 xfetch git changelog --since v0.1.0
 xfetch git large --limit 10 --threshold 256
@@ -88,4 +89,4 @@ xfetch git commit --help
 - [Publicación](06-publicacion.md)
 - [Solución de problemas](07-solucion-de-problemas.md)
 - [Estructura de la capa](estructura.md)
-- [Referencia de la feature](../../src/features/git/README.md)
+- [Referencia de la feature](features/git.md)

@@ -35,7 +35,7 @@ python3 scripts/generate_catalog.py --check
 ## What is covered
 
 - Parsers for each command's `git` output, including empty and malformed lines.
-- State commands (`status`, `branch`, `tags`, `conflicts`).
+- State commands (`status`, `branch`, `tags`, `release`, `conflicts`).
 - History commands (`since`, `stash`, `changelog`, `diffstat`,
   `contributors`).
 - Workflow validation (`commit`, `hooks`).

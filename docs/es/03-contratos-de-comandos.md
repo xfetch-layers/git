@@ -9,15 +9,16 @@ La feature se divide por responsabilidad:
 | Módulo | Responsabilidad |
 | --- | --- |
 | `context/` | Runner de Git, modelo de repositorio, helpers de rama/estado |
-| `state/` | `status`, `branch`, `tags`, `conflicts` |
+| `state/` | `status`, `branch`, `tags`, `release`, `conflicts` |
 | `history/` | `since`, `stash`, `changelog`, `diffstat`, `contributors` |
 | `workflow/` | `commit`, `hooks` |
 | `hygiene/` | `tracked-ignored`, `ignore`, `large`, `binary` |
 | `workspace/` | `worktrees`, `submodules` |
 | `remote/` | `repo` (metadatos de GitHub, solo lectura) |
 
-La sintaxis y opciones detalladas están en [Uso](02-uso.md); el layout de
-módulos en [Estructura de la capa](estructura.md).
+La sintaxis y opciones detalladas están en [Uso](02-uso.md) y la morfología
+completa de comandos en la [referencia de la feature git](features/git.md); el
+layout de módulos en [Estructura de la capa](estructura.md).
 
 ## Contrato común
 
@@ -41,6 +42,9 @@ Cada comando:
   La ausencia de upstream es `none`/`null`.
 - `tags` informa tags, el último tag y commits desde él. Los tags no semver se
   listan igualmente con `semver: false`.
+- `release <version>` requiere un repositorio Git y comprueba un worktree limpio
+  y la existencia del tag `v<version>` o `<version>`. Informa `checks[]` con
+  `ok`/`warn` y sale con `2` si alguna comprobación falla; nunca crea tags.
 - `conflicts` informa rutas de merge sin resolver; un resultado vacío es éxito.
 
 ## Contratos de historial
@@ -106,15 +110,15 @@ Cada comando:
 ## Errores y semántica de salida
 
 - `0`: éxito, incluidos resultados vacíos.
-- `2`: error de uso/validación, referencia inválida, límite inválido o mensaje
-  de commit que no valida.
+- `2`: error de uso/validación, referencia inválida, límite inválido, mensaje
+  de commit que no valida o chequeo `release` fallido.
 - Los fallos fatales de Git se devuelven como error de comando con diagnóstico;
   la capa no intenta recuperación ni escrituras al repositorio.
 
 ## Límites
 
-- `dev` es dueño de las comprobaciones de proyecto/build/review/release; `git`
-  solo inspecciona Git.
+- `dev` es dueño de las comprobaciones de proyecto/build/review/versiones; `git`
+  posee la inspección Git, incluida la limpieza y los tags de release.
 - `security` es dueño de hashing, informes firmados, inventario y metadatos de
   archivos; `git` no debe leer secretos ni reportar metadatos de seguridad.
 - Excepto la consulta explícita `repo` a GitHub, la capa nunca usa la red, así

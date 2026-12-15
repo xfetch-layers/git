@@ -1,9 +1,17 @@
 # Changelog
 
-## Unreleased
+## 0.2.0 - 11-12-2026
 
 ### Added
 
+- `conflicts`: unresolved merge paths.
+- `diffstat [ref]`: changed files, additions, deletions and binary counts,
+  with `--limit`.
+- `contributors`: top authors by commit count, with `--since` and `--limit`.
+- `ignore <path>...`: explains which `.gitignore` rule matches a path.
+- `worktrees`: worktrees, branch, commit and state.
+- `submodules`: submodule commit and initialization state, offline.
+- Unit tests for every new parser and output path.
 - `repo <owner/repo|url>`: GitHub repository metadata (author, languages,
   stars, forks, watchers, open issues, license, last update, description),
   with `--json`. Native port of the `commands/github` wasm command. This is the
@@ -20,25 +28,10 @@
 
 ### Changed
 
+
 - `repo` now shows the logo and Nerd Font glyphs by default. Use `--no-logo`
   and `--no-glyphs` (or `XFETCH_GIT_LOGO=off` and `XFETCH_GIT_GLYPHS=off`) to
   turn them off.
-
-## 0.2.0 - 11-12-2026
-
-### Added
-
-- `conflicts`: unresolved merge paths.
-- `diffstat [ref]`: changed files, additions, deletions and binary counts,
-  with `--limit`.
-- `contributors`: top authors by commit count, with `--since` and `--limit`.
-- `ignore <path>...`: explains which `.gitignore` rule matches a path.
-- `worktrees`: worktrees, branch, commit and state.
-- `submodules`: submodule commit and initialization state, offline.
-- Unit tests for every new parser and output path.
-
-### Changed
-
 - Repository renamed from `xfetch-layers/github` to `xfetch-layers/git`.
   The layer name and command remain `git`.
 - Split the git feature into one module per command plus `dispatch`,

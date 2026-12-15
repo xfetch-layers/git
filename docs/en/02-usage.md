@@ -7,6 +7,10 @@ layer. Commands run locally from the layer request working directory:
 xfetch git [command] [options]
 ```
 
+For the complete morphology of every command (arguments, options, defaults,
+output and JSON contracts), see the feature reference:
+[git feature](features/git.md).
+
 ## Conventions
 
 - `xfetch git --help` prints the command list; `xfetch git <command> --help`
@@ -32,6 +36,7 @@ xfetch git [command] [options]
 xfetch git [status] [--json|--short]
 xfetch git branch [--json]
 xfetch git tags [--json]
+xfetch git release <version> [--json]
 xfetch git conflicts [--json]
 xfetch git since [<ref>] [--json]
 xfetch git stash [--json]
@@ -88,6 +93,18 @@ xfetch git tags --json
 
 Lists tags, the latest tag and commits since it. JSON keys: `count`, `latest`,
 `commits_since_latest`, `tags[]` (`name`, `commit`, `created_unix`, `semver`).
+
+## release
+
+```bash
+xfetch git release 0.2.0
+xfetch git release 0.2.0 --json
+```
+
+Checks whether the worktree is clean and whether the release tag exists
+(`v<version>` or `<version>`). JSON keys: `version`, `valid`, `clean`, `tag`
+(the found tag name or `null`), `checks[]` (`check`, `status`, `detail`).
+Exits `0` when clean and tagged, `2` otherwise.
 
 ## conflicts
 
@@ -305,6 +322,7 @@ JSON keys: `repo`, `author`, `languages[]`, `stars`, `forks`, `watchers`,
 
 | Command | Default |
 | --- | --- |
+| `release` | Requires `<version>`; accepts `v<version>` or `<version>` tag |
 | `since` | Latest tag, then `HEAD~10` |
 | `changelog` | Latest tag, then full history |
 | `diffstat` | `HEAD` or the working tree |
@@ -339,4 +357,4 @@ Diagnostics go to stderr, so JSON stdout can be piped to `jq`.
 - [Command contracts](03-command-contracts.md)
 - [Layer structure](structure.md)
 - [Troubleshooting](07-troubleshooting.md)
-- [Feature reference](../../src/features/git/README.md)
+- [Feature reference](features/git.md)

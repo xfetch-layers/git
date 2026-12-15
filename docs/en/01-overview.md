@@ -20,7 +20,7 @@ xfetch layer install git
 
 | Group | Commands | Purpose |
 | --- | --- | --- |
-| State | `status`, `branch`, `tags`, `conflicts` | Repository context, branches, tags and conflicts |
+| State | `status`, `branch`, `tags`, `release`, `conflicts` | Repository context, branches, tags, release readiness and conflicts |
 | History | `since`, `stash`, `changelog`, `diffstat`, `contributors` | Local history, changed files, authors and changelog drafting |
 | Workflow | `commit`, `hooks` | Commit-message validation and hook state |
 | Hygiene | `tracked-ignored`, `ignore`, `large`, `binary` | Ignore rules, tracked files and binary/large files |
@@ -48,6 +48,7 @@ Every command is offline except `repo`, which makes one read-only request to
 xfetch git --short
 xfetch git branch --json
 xfetch git tags
+xfetch git release 0.2.0
 xfetch git since v0.1.0
 xfetch git changelog --since v0.1.0
 xfetch git large --limit 10 --threshold 256
@@ -87,4 +88,4 @@ xfetch git commit --help
 - [Release](06-release.md)
 - [Troubleshooting](07-troubleshooting.md)
 - [Layer structure](structure.md)
-- [Feature reference](../../src/features/git/README.md)
+- [Feature reference](features/git.md)
