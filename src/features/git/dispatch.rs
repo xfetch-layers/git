@@ -17,6 +17,7 @@ pub(crate) fn execute(args: &[String], cwd: Option<&str>) -> Result<FeatureResul
         "status" => state::status(rest, cwd),
         "branch" => state::branch(rest, cwd),
         "tags" => state::tags(rest, cwd),
+        "release" => state::release(rest, cwd),
         "conflicts" => state::conflicts(rest, cwd),
         "since" => history::since(rest, cwd),
         "stash" => history::stash(rest, cwd),

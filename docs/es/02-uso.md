@@ -8,6 +8,10 @@ capa `git`. Los comandos corren localmente desde el directorio de trabajo del
 xfetch git [comando] [opciones]
 ```
 
+Para la morfología completa de cada comando (argumentos, opciones, valores por
+defecto, salida y contratos JSON), ver la referencia de la feature:
+[feature git](features/git.md).
+
 ## Convenciones
 
 - `xfetch git --help` muestra la lista de comandos; `xfetch git <comando>
@@ -33,6 +37,7 @@ xfetch git [comando] [opciones]
 xfetch git [status] [--json|--short]
 xfetch git branch [--json]
 xfetch git tags [--json]
+xfetch git release <version> [--json]
 xfetch git conflicts [--json]
 xfetch git since [<ref>] [--json]
 xfetch git stash [--json]
@@ -89,6 +94,18 @@ xfetch git tags --json
 
 Lista tags, el último tag y commits desde él. Claves JSON: `count`, `latest`,
 `commits_since_latest`, `tags[]` (`name`, `commit`, `created_unix`, `semver`).
+
+## release
+
+```bash
+xfetch git release 0.2.0
+xfetch git release 0.2.0 --json
+```
+
+Comprueba si el worktree está limpio y si existe el tag de release
+(`v<version>` o `<version>`). Claves JSON: `version`, `valid`, `clean`, `tag`
+(el nombre del tag encontrado o `null`), `checks[]` (`check`, `status`,
+`detail`). Sale con `0` cuando está limpio y etiquetado, `2` en caso contrario.
 
 ## conflicts
 
@@ -309,6 +326,7 @@ Claves JSON: `repo`, `author`, `languages[]`, `stars`, `forks`, `watchers`,
 
 | Comando | Default |
 | --- | --- |
+| `release` | Requiere `<version>`; acepta tag `v<version>` o `<version>` |
 | `since` | Último tag, luego `HEAD~10` |
 | `changelog` | Último tag, luego todo el historial |
 | `diffstat` | `HEAD` o el árbol de trabajo |
@@ -344,4 +362,4 @@ Los diagnósticos van a stderr, así que el stdout JSON se puede pipear a `jq`.
 - [Contratos de comandos](03-contratos-de-comandos.md)
 - [Estructura de la capa](estructura.md)
 - [Solución de problemas](07-solucion-de-problemas.md)
-- [Referencia de la feature](../../src/features/git/README.md)
+- [Referencia de la feature](features/git.md)
