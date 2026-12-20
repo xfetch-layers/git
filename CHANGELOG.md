@@ -9,6 +9,9 @@
   with short history and no tags no longer fail with an invalid reference.
 - `ignore` treats `git check-ignore` exit code `1` as an empty match list and
   reports `ignored: 0` with exit code `0` when no path is ignored.
+- `ignore` disables git path quoting (`core.quotepath=false`) and normalizes
+  Windows path separators before calling `git check-ignore`, so backslash
+  paths and non-ASCII names match their rules on Windows.
 
 ## 0.2.0 - 11-12-2026
 
