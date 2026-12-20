@@ -255,7 +255,8 @@ xfetch git since [<ref>] [--json]
 
 Summarises commits, changed files and authors since a reference. Options:
 `--json`, `-h`/`--help`; at most one positional reference. Requires a Git
-repository. Default reference is the latest tag, then `HEAD~10`. Range is
+repository. Default reference is the latest tag, then `HEAD~10` when that
+revision exists, otherwise the root commit. Range is
 `<ref>..HEAD`. An invalid reference exits `2`. `commits` comes from `git
 rev-list --count`, `files_changed` counts `git diff --name-only`, and `authors`
 lists up to 20 entries from `git shortlog -sn`.
@@ -437,7 +438,9 @@ starting with `-` are treated literally. Options must appear before `--`;
 
 Each entry reports `ignored` and the matching `rule` (or `null` when not
 ignored). Text output prints `checked: N  ignored: M` and per path
-`path  ignored by rule` or `path  not ignored`.
+`path  ignored by rule` or `path  not ignored`. The command still succeeds
+with `ignored: 0` when no path matches a rule; `git check-ignore` exit code `1`
+is treated as an empty match list.
 
 JSON keys: `checked`, `ignored`, `entries[]` (`path`, `ignored`, `rule`).
 
@@ -599,7 +602,7 @@ JSON keys: `repo`, `author`, `languages[]`, `stars`, `forks`, `watchers`,
 | `branch` | Up to 200 local branches; stale after 30 days |
 | `tags` | Up to 500 tags |
 | `conflicts` | Up to 500 paths |
-| `since` | Reference: latest tag, then `HEAD~10`; authors capped at 20 |
+| `since` | Reference: latest tag, then `HEAD~10` when it exists, otherwise the root commit; authors capped at 20 |
 | `stash` | All reported entries (bounded output) |
 | `changelog` | Reference: latest tag, then full history; up to 500 commits |
 | `diffstat` | `--limit 20` (clamped `1..=500`); up to 5,000 parsed records |

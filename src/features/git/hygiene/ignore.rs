@@ -41,7 +41,8 @@ pub(crate) fn ignore(args: &[String], cwd: Option<&str>) -> Result<FeatureResult
     git.root()?;
     let mut command = vec!["check-ignore", "-v", "--non-matching", "--"];
     command.extend(paths.iter().map(|path| path.as_str()));
-    let raw = git.run(&command)?;
+    // `git check-ignore` exits 1 when none of the paths match an ignore rule.
+    let raw = git.run_allowing(&command, &[1])?;
     let matches = parse_check_ignore(&raw);
     let entries: Vec<_> = paths
         .iter()

@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+
+- `since` without a reference now falls back from the latest tag to `HEAD~10`
+  only when that revision exists, then to the root commit, so repositories
+  with short history and no tags no longer fail with an invalid reference.
+- `ignore` treats `git check-ignore` exit code `1` as an empty match list and
+  reports `ignored: 0` with exit code `0` when no path is ignored.
+
 ## 0.2.0 - 11-12-2026
 
 ### Added

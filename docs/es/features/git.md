@@ -213,8 +213,9 @@ xfetch git since [<ref>] [--json]
 
 Resume commits, archivos cambiados y autores desde una referencia. Opciones:
 `--json`, `-h`/`--help`; como máximo una referencia posicional. Requiere
-repositorio Git. La referencia por defecto es el último tag y luego `HEAD~10`.
-El rango es `<ref>..HEAD`. Una referencia inválida sale con `2`. `commits` sale
+repositorio Git. La referencia por defecto es el último tag, luego `HEAD~10` si
+esa revisión existe y, si no, el commit raíz. El rango es `<ref>..HEAD`. Una
+referencia inválida sale con `2`. `commits` sale
 de `git rev-list --count`, `files_changed` cuenta `git diff --name-only` y
 `authors` lista hasta 20 entradas de `git shortlog -sn`.
 
@@ -381,7 +382,10 @@ opciones van antes de `--`; se aceptan `--json` y `-h`/`--help`.
 
 Cada entrada informa `ignored` y la `rule` coincidente (o `null` si no está
 ignorada). La salida de texto imprime `checked: N  ignored: M` y por ruta
-`ruta  ignored by regla` o `ruta  not ignored`.
+`ruta  ignored by regla` o `ruta  not ignored`. El comando igualmente sale con
+éxito e `ignored: 0` cuando ninguna ruta coincide con una regla; el código de
+salida `1` de `git check-ignore` se trata como una lista de coincidencias
+vacía.
 
 Claves JSON: `checked`, `ignored`, `entries[]` (`path`, `ignored`, `rule`).
 
@@ -528,7 +532,7 @@ Claves JSON: `repo`, `author`, `languages[]`, `stars`, `forks`, `watchers`,
 | `branch` | Hasta 200 ramas locales; stale tras 30 días |
 | `tags` | Hasta 500 tags |
 | `conflicts` | Hasta 500 rutas |
-| `since` | Referencia: último tag, luego `HEAD~10`; autores máximo 20 |
+| `since` | Referencia: último tag, luego `HEAD~10` si existe, si no el commit raíz; autores máximo 20 |
 | `stash` | Todas las entradas informadas (salida acotada) |
 | `changelog` | Referencia: último tag, luego todo el historial; hasta 500 commits |
 | `diffstat` | `--limit 20` (acotado `1..=500`); hasta 5000 registros parseados |
