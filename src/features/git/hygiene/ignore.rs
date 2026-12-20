@@ -39,17 +39,26 @@ pub(crate) fn ignore(args: &[String], cwd: Option<&str>) -> Result<FeatureResult
 
     let git = Git { cwd };
     git.root()?;
-    let mut command = vec!["check-ignore", "-v", "--non-matching", "--"];
-    command.extend(paths.iter().map(|path| path.as_str()));
+    let query_paths: Vec<String> = paths.iter().map(|path| query_path(path)).collect();
+    let mut command = vec![
+        "-c",
+        "core.quotepath=false",
+        "check-ignore",
+        "-v",
+        "--non-matching",
+        "--",
+    ];
+    command.extend(query_paths.iter().map(String::as_str));
     // `git check-ignore` exits 1 when none of the paths match an ignore rule.
     let raw = git.run_allowing(&command, &[1])?;
     let matches = parse_check_ignore(&raw);
     let entries: Vec<_> = paths
         .iter()
-        .map(|path| {
+        .zip(query_paths.iter())
+        .map(|(path, query)| {
             let rule = matches
                 .iter()
-                .find(|entry| entry.path == path.as_str())
+                .find(|entry| entry.path == query.as_str())
                 .and_then(|entry| entry.rule.clone());
             json!({ "path": path, "ignored": rule.is_some(), "rule": rule })
         })
@@ -79,6 +88,14 @@ pub(crate) fn ignore(args: &[String], cwd: Option<&str>) -> Result<FeatureResult
         text
     };
     Ok(FeatureResult::ok(output))
+}
+
+fn query_path(path: &str) -> String {
+    if cfg!(windows) {
+        path.replace('\\', "/")
+    } else {
+        path.to_string()
+    }
 }
 
 fn parse_check_ignore(output: &str) -> Vec<IgnoreMatch> {
@@ -126,5 +143,52 @@ mod tests {
                 },
             ]
         );
+    }
+
+    #[test]
+    fn normalizes_path_separators_only_on_windows() {
+        let normalized = query_path(r"target\debug");
+        if cfg!(windows) {
+            assert_eq!(normalized, "target/debug");
+        } else {
+            assert_eq!(normalized, r"target\debug");
+        }
+    }
+
+    #[cfg(windows)]
+    #[test]
+    fn resolves_backslash_paths_on_windows() {
+        use std::process::Command;
+
+        let dir = std::env::temp_dir().join(format!(
+            "xfetch-git-ignore-{}-{}",
+            std::process::id(),
+            std::time::SystemTime::now()
+                .duration_since(std::time::UNIX_EPOCH)
+                .map(|time| time.as_nanos())
+                .unwrap_or(0)
+        ));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).expect("create temp dir");
+        let status = Command::new("git")
+            .args(["init", "-q"])
+            .current_dir(&dir)
+            .status()
+            .expect("run git init");
+        assert!(status.success(), "git init failed");
+        std::fs::write(dir.join(".gitignore"), "target/\n").expect("write gitignore");
+
+        let cwd = dir.to_string_lossy().into_owned();
+        let args = [r"target\debug".to_string(), "--json".to_string()];
+        let result = ignore(&args, Some(&cwd)).expect("ignore result");
+        let value: serde_json::Value = serde_json::from_str(&result.stdout).expect("json");
+        assert_eq!(value["entries"][0]["ignored"].as_bool(), Some(true));
+        assert_eq!(value["entries"][0]["path"].as_str(), Some(r"target\debug"));
+        assert!(
+            value["entries"][0]["rule"]
+                .as_str()
+                .is_some_and(|rule| rule.contains("target/"))
+        );
+        let _ = std::fs::remove_dir_all(&dir);
     }
 }
