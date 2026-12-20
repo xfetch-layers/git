@@ -124,7 +124,8 @@ xfetch git since main --json
 ```
 
 Summarises commits, changed files and authors since a reference. The default
-reference is the latest tag, then `HEAD~10` when no tag exists.
+reference is the latest tag, then `HEAD~10` when that revision exists,
+otherwise the root commit.
 
 JSON keys: `from`, `range`, `commits`, `files_changed`, `authors[]`.
 
@@ -323,7 +324,7 @@ JSON keys: `repo`, `author`, `languages[]`, `stars`, `forks`, `watchers`,
 | Command | Default |
 | --- | --- |
 | `release` | Requires `<version>`; accepts `v<version>` or `<version>` tag |
-| `since` | Latest tag, then `HEAD~10` |
+| `since` | Latest tag, then `HEAD~10` when it exists, otherwise the root commit |
 | `changelog` | Latest tag, then full history |
 | `diffstat` | `HEAD` or the working tree |
 | `contributors` | Top 20 authors |

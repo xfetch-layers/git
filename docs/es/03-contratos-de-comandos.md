@@ -49,8 +49,9 @@ Cada comando:
 
 ## Contratos de historial
 
-- `since` usa el último tag y luego `HEAD~10`, salvo que se pase una referencia.
-  Una referencia inválida es error.
+- `since` usa el último tag, luego `HEAD~10` si esa revisión existe y, si no,
+  el commit raíz, salvo que se pase una referencia. Una referencia inválida es
+  error.
 - `stash` lista entradas sin aplicarlas, borrarlas ni imprimir diffs.
 - `changelog` usa el último tag y luego todo el historial. Agrupa los tipos
   convencionales conocidos y deja el resto en `other`.

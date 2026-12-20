@@ -50,8 +50,9 @@ Every command:
 
 ## History contracts
 
-- `since` uses the latest tag, then `HEAD~10`, unless a reference is supplied.
-  An invalid reference is an error.
+- `since` uses the latest tag, then `HEAD~10` when that revision exists,
+  otherwise the root commit, unless a reference is supplied. An invalid
+  reference is an error.
 - `stash` lists entries without applying, dropping or printing diffs.
 - `changelog` uses the latest tag, then the full history. It groups known
   conventional types and puts the rest under `other`.

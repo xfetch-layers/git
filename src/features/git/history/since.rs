@@ -30,9 +30,10 @@ pub(crate) fn since(args: &[String], cwd: Option<&str>) -> Result<FeatureResult,
 
     let git = Git { cwd };
     git.root()?;
-    let reference = reference
-        .or_else(|| latest_tag(&git))
-        .unwrap_or_else(|| "HEAD~10".to_string());
+    let reference = match reference {
+        Some(reference) => reference,
+        None => default_reference(&git),
+    };
     let range = format!("{reference}..HEAD");
     let commits = git
         .run(&["rev-list", "--count", &range])
@@ -78,6 +79,93 @@ pub(crate) fn since(args: &[String], cwd: Option<&str>) -> Result<FeatureResult,
     Ok(FeatureResult::ok(output))
 }
 
+fn default_reference(git: &Git) -> String {
+    if let Some(tag) = latest_tag(git) {
+        return tag;
+    }
+    if git
+        .ok(&["rev-parse", "--verify", "--quiet", "HEAD~10"])
+        .is_some()
+    {
+        return "HEAD~10".to_string();
+    }
+    git.ok(&["rev-list", "--max-parents=0", "HEAD"])
+        .and_then(|output| output.lines().last().map(str::to_string))
+        .filter(|value| !value.is_empty())
+        .unwrap_or_else(|| "HEAD".to_string())
+}
+
 fn since_help() -> String {
     "Usage: xfetch git since [<ref>] [--json]\n\nSummarise commits, files and authors since a reference (default: latest tag).\n\nOptions:\n  --json    Print a JSON object\n  -h, --help\n".to_string()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::path::Path;
+    use std::process::Command;
+
+    fn run_git(dir: &Path, args: &[&str]) {
+        let status = Command::new("git")
+            .args([
+                "-c",
+                "user.email=test@example.com",
+                "-c",
+                "user.name=Tester",
+                "-c",
+                "commit.gpgsign=false",
+            ])
+            .args(args)
+            .current_dir(dir)
+            .status()
+            .expect("run git");
+        assert!(status.success(), "git {args:?} failed");
+    }
+
+    fn temp_repo(tag: &str) -> std::path::PathBuf {
+        let dir = std::env::temp_dir().join(format!(
+            "xfetch-git-since-{tag}-{}-{}",
+            std::process::id(),
+            std::time::SystemTime::now()
+                .duration_since(std::time::UNIX_EPOCH)
+                .map(|time| time.as_nanos())
+                .unwrap_or(0)
+        ));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).expect("create temp dir");
+        run_git(&dir, &["init", "-q"]);
+        dir
+    }
+
+    #[test]
+    fn default_reference_falls_back_to_the_root_commit() {
+        let dir = temp_repo("root");
+        std::fs::write(dir.join("a.txt"), "a\n").expect("write a");
+        run_git(&dir, &["add", "a.txt"]);
+        run_git(&dir, &["commit", "-q", "-m", "chore: init"]);
+        let cwd = dir.to_string_lossy().into_owned();
+        let git = Git {
+            cwd: Some(cwd.as_str()),
+        };
+        let root = git
+            .run(&["rev-list", "--max-parents=0", "HEAD"])
+            .expect("root commit");
+        assert_eq!(default_reference(&git), root);
+
+        std::fs::write(dir.join("b.txt"), "b\n").expect("write b");
+        run_git(&dir, &["add", "b.txt"]);
+        run_git(&dir, &["commit", "-q", "-m", "feat: add b"]);
+
+        let result = since(&["--json".to_string()], Some(&cwd)).expect("since");
+        assert_eq!(result.exit_code, 0);
+        let value: serde_json::Value = serde_json::from_str(&result.stdout).expect("json");
+        assert_eq!(value["from"].as_str(), Some(root.as_str()));
+        assert_eq!(
+            value["range"].as_str(),
+            Some(format!("{root}..HEAD").as_str())
+        );
+        assert_eq!(value["commits"], 1);
+        assert_eq!(value["files_changed"], 1);
+        std::fs::remove_dir_all(&dir).expect("remove temp dir");
+    }
 }
