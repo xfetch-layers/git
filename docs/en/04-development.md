@@ -28,14 +28,18 @@ binary. A catalog install by name only sees committed repository content:
 xfetch layer install git
 ```
 
-The published dependency is `xfetch-layer-api = "0.3.3"` from crates.io. During
-multi-repo development you can patch it to a local API checkout with a
-gitignored `.cargo/config.toml`:
+Production and released builds use `xfetch-layer-api = "0.3.3"` from
+crates.io. During multi-repo development you can temporarily patch it to a
+local API checkout with a gitignored `.cargo/config.toml`; the path below is
+only an example and depends on your workspace layout:
 
 ```toml
 [patch.crates-io]
-xfetch-layer-api = { path = "../../api/crates/layer-api" }
+xfetch-layer-api = { path = "../path/to/xfetch-cli/api/crates/layer-api" }
 ```
+
+Do not commit local overrides: production must resolve the crate from
+crates.io.
 
 ## Adding a command
 

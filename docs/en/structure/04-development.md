@@ -105,11 +105,13 @@ xfetch layer install git
 xfetch-layer-api = "0.3.3"
 ```
 
-Local development can use a gitignored `.cargo/config.toml`:
+Production and released builds use the crates.io dependency above. Local
+development can temporarily use a gitignored `.cargo/config.toml`; the path is
+an example and depends on your workspace layout:
 
 ```toml
 [patch.crates-io]
-xfetch-layer-api = { path = "../../api/crates/layer-api" }
+xfetch-layer-api = { path = "../path/to/xfetch-cli/api/crates/layer-api" }
 ```
 
 CI generates the same patch from a sibling API clone.

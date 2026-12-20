@@ -29,14 +29,18 @@ commiteado del repositorio:
 xfetch layer install git
 ```
 
-La dependencia publicada es `xfetch-layer-api = "0.3.3"` desde crates.io.
-Durante desarrollo multi-repo puedes parchearla a un checkout local de la API
-con un `.cargo/config.toml` gitignoreado:
+Producción y las releases usan `xfetch-layer-api = "0.3.3"` desde crates.io.
+Durante desarrollo multi-repo podés parchearla temporalmente a un checkout
+local de la API con un `.cargo/config.toml` gitignoreado; la ruta de abajo es
+solo un ejemplo y depende del layout de tu workspace:
 
 ```toml
 [patch.crates-io]
-xfetch-layer-api = { path = "../../api/crates/layer-api" }
+xfetch-layer-api = { path = "../ruta/a/xfetch-cli/api/crates/layer-api" }
 ```
+
+No commitees overrides locales: producción debe resolver el crate desde
+crates.io.
 
 ## Añadir un comando
 

@@ -32,7 +32,8 @@ xfetch git branch --json     # command JSON output
 
 ## `since` fails with an invalid reference
 
-The default is the latest tag, then `HEAD~10`. Pass a valid ref:
+The default is the latest tag, then `HEAD~10` when that revision exists,
+otherwise the root commit. Pass a valid ref:
 
 ```bash
 xfetch git since v0.1.0

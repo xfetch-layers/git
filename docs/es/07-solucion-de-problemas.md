@@ -33,7 +33,8 @@ xfetch git branch --json     # salida JSON del comando
 
 ## `since` falla con una referencia inválida
 
-El default es el último tag y luego `HEAD~10`. Pasa una referencia válida:
+El default es el último tag, luego `HEAD~10` si esa revisión existe y, si no,
+el commit raíz. Pasa una referencia válida:
 
 ```bash
 xfetch git since v0.1.0
